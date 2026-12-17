@@ -30,6 +30,9 @@ header a:hover{color:var(--acc)}
 .gc:hover{transform:translateY(-2px);box-shadow:var(--shadow-sm)}
 .gc b{font-size:20px}.gc span{font-size:13px;color:var(--mute)}.gc em{font-style:normal;font-weight:750;color:var(--acc);font-size:14px}
 .gc.off{opacity:.55}
+.reqs{margin:0 0 18px;padding:14px 16px;border-radius:18px;background:#fff8e8;border:1px solid #ffe2a8}.reqs h3{margin:0 0 4px;font-size:16px}.reqs h3 b{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:11px;background:#f59e0b;color:#fff;font-size:12px;margin-left:4px}
+.rql{list-style:none;margin:0;padding:0}.rql li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0;border-top:1px solid rgba(0,0,0,.06)}.rql .nm{font-weight:750}.rql .mt{color:var(--mute);font-size:13px;flex:1;min-width:140px}
+.pwbox{font:800 28px/1.3 ui-monospace,Consolas,monospace;letter-spacing:.12em;text-align:center;padding:12px;border-radius:14px;background:#f4f7ff;margin:8px 0}
 .btn.danger{color:#d4384f;border-color:rgba(212,56,79,.35)}.btn.danger:hover{background:#fff1f3}
 main{max-width:1100px;margin:0 auto;padding:20px clamp(16px,3vw,40px) 70px;animation:pageIn .5s ease}
 .box{background:var(--panel);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid var(--panel-line);border-radius:30px;padding:26px;box-shadow:var(--shadow)}
@@ -152,6 +155,7 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:0 16px 30px}
     </section>
 
     <section class="box">
+      <div class="reqs" id="reqs" hidden><h3>📮 계정 신청 <b id="nReq">0</b></h3><p class="mute" style="margin:0 0 8px">선생님이 메인 화면 로그인 창에서 신청했어요. <b>승인</b>을 누르면 임의 비밀번호가 만들어지고, 그 비밀번호를 선생님께 전해 주면 돼요.</p><ul class="rql" id="rql"></ul></div>
       <p class="eyebrow">TEACHERS</p><h2>👩‍🏫 선생님 관리</h2>
       <form class="add" id="addF">
         <input id="aN" maxlength="20" placeholder="선생님 이름 (예: 6-2 김하늘)" aria-label="선생님 이름" required>
@@ -283,10 +287,25 @@ $('#ml').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.
   if(b.dataset.a==='del')modal('메시지 삭제','<p class="mute">지우면 되돌릴 수 없어요.</p>','삭제',async()=>{await api('deleteMessages',{code:rvCode,ids:[id]});rvMsgs=rvMsgs.filter(m=>m.id!==id);paintRv();quietLoad()});
   else setSt([id],b.dataset.a)};
 $('#rvAll').onclick=()=>{const ids=rvMsgs.filter(m=>m.status==='pending').map(m=>m.id);if(ids.length)setSt(ids,'approved');else toast('확인 대기 메시지가 없어요.')};
+/* 계정 신청: 승인하면 임의 비밀번호로 계정을 만들고 그 비밀번호를 보여 줘요 */
+let reqs=[];
+const genPw=()=>{const A='abcdefghjkmnpqrstuvwxyz',D='23456789',c=crypto.getRandomValues(new Uint32Array(6));return [0,1,2].map(i=>A[c[i]%A.length]).join('')+[3,4,5].map(i=>D[c[i]%D.length]).join('')};
+function paintReq(){$('#reqs').hidden=!reqs.length;$('#nReq').textContent=reqs.length;
+  $('#rql').innerHTML=reqs.map(r=>`<li data-id="${esc(r.id)}"><span class="nm">${esc(r.name)}</span><span class="mt">${r.grade?r.grade+'학년 · ':''}${esc(r.note||'')}</span><button class="btn pri" type="button" data-q="ok">승인</button><button class="btn" type="button" data-q="no">거절</button></li>`).join('')}
+async function loadReq(){try{reqs=(await api('adminRequests')).requests}catch(e){reqs=[]}paintReq()}
+$('#rql').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.closest('li').dataset.id,r=reqs.find(x=>x.id===id);if(!r)return;
+  if(b.dataset.q==='no'){modal('신청 거절',`<p class="mute">${esc(r.name)} 선생님의 신청을 거절할까요?</p>`,'거절',async()=>{await api('adminReject',{id});reqs=reqs.filter(x=>x.id!==id);paintReq();toast('신청을 거절했어요.')});return}
+  const pw=genPw();
+  modal('계정 승인',`<label for="fN">이름 (고칠 수 있어요)</label><input id="fN" maxlength="20" value="${esc(r.name)}"><label for="fW">처음 비밀번호</label><input id="fW" value="${pw}" minlength="4"><p class="mute">승인하면 이 비밀번호로 계정이 만들어져요. 선생님께 꼭 전해 주세요.</p>`,'승인',async()=>{
+    const name=$('#fN').value.trim(),p=$('#fW').value.trim();const j=await api('adminApprove',{id,name,pw:p});
+    reqs=reqs.filter(x=>x.id!==id);paintReq();list.push(j.teacher);paint();
+    setTimeout(()=>{modal('계정을 만들었어요',`<p><b>${esc(j.teacher.name)}</b> 선생님께 아래 비밀번호를 전해 주세요. 이름과 이 비밀번호로 로그인한 뒤 직접 바꿀 수 있어요.</p><div class="pwbox">${esc(p)}</div><button class="btn" type="button" id="cpPw">복사하기</button>`,'닫기',async()=>{});
+      $('#cpPw').onclick=async()=>{try{await navigator.clipboard.writeText(`[한 해 돌아보기] ${j.teacher.name} 선생님 계정이 만들어졌어요.\n주소: ${location.origin}/\n이름: ${j.teacher.name}\n처음 비밀번호: ${p}\n로그인 후 비밀번호를 바꿔 주세요.`);toast('안내 문구를 복사했어요.')}catch(e){toast('복사가 막혔어요.')}}},60)});
+};
 async function load(){
   try{
     const [a,b]=await Promise.all([api('adminList'),api('adminShow')]);
-    list=a.teachers;$('#nT').textContent=list.length;$('#tot').textContent=b.messages.length;$('#nRooms').textContent=b.rooms.length;paint();
+    loadReq();list=a.teachers;$('#nT').textContent=list.length;$('#tot').textContent=b.messages.length;$('#nRooms').textContent=b.rooms.length;paint();
     try{const cf=await api('config');hidden=new Set(cf.hiddenScenes||[]);custom=cf.customScenes||[]}catch(e){}paintBg();
     allR=b.rooms;paintGrades(b);
   }catch(e){toast(e.message)}

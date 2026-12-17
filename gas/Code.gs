@@ -15,6 +15,7 @@ const SHEETS = {
   teachers: ['id', 'name', 'salt', 'hash', 'created'],
   rooms: ['code', 'title', 'owner', 'open', 'settings', 'created', 'grade', 'parent'],
   messages: ['id', 'code', 'text', 'name', 'status', 'created', 'from', 'to'],
+  requests: ['id', 'name', 'grade', 'note', 'status', 'created'],
   backgrounds: ['id', 'name', 'preset', 'ink', 'thumb', 'created'],
   bgdata: ['id', 'part', 'data']
 };
@@ -30,10 +31,10 @@ function setup() {
     sh.setFrozenRows(1);
     SHEETS[n].forEach((k, i) => { if (TEXT_KEYS.indexOf(k) >= 0) sh.getRange(1, i + 1, sh.getMaxRows(), 1).setNumberFormat('@'); });
   });
-  PropertiesService.getScriptProperties().setProperty('SETUP_V', '5');
+  PropertiesService.getScriptProperties().setProperty('SETUP_V', '6');
 }
 function ensure() {
-  if (PropertiesService.getScriptProperties().getProperty('SETUP_V') !== '5') withLock(setup);
+  if (PropertiesService.getScriptProperties().getProperty('SETUP_V') !== '6') withLock(setup);
 }
 
 function doGet() {
@@ -165,14 +166,28 @@ function msgOut(m) { return { id: m.id, code: m.code, text: m.text, name: m.name
 /* ---------- API ---------- */
 const API = {
   // 로그인 화면의 선생님 목록 (이름만 공개)
-  teachers() {
-    return { teachers: rows('teachers').map(t => ({ id: t.id, name: t.name })).sort((a, b) => a.name.localeCompare(b.name, 'ko')) };
-  },
+  // 선생님 이름 목록은 밖으로 보여 주지 않아요 (로그인은 이름을 직접 적어요)
+  teachers() { return { teachers: [], count: rows('teachers').length }; },
   login(req) {
-    const id = clean(req.id, 30), t = rows('teachers').find(x => x.id === id);
-    const fail = failGuard(id);
-    if (!t || hash(String(req.pw || ''), t.salt) !== t.hash) { fail(); throw new Error('비밀번호가 맞지 않습니다.'); }
-    return { token: issue(id), id, name: t.name };
+    const nm = clean(req.name, 20).replace(/\s+/g, ''), key = 'n_' + nm;
+    const fail = failGuard(key);
+    const t = rows('teachers').find(x => String(x.name).replace(/\s+/g, '') === nm);
+    if (!t || hash(String(req.pw || ''), t.salt) !== t.hash) { fail(); throw new Error('이름이나 비밀번호가 맞지 않습니다.'); }
+    return { token: issue(t.id), id: t.id, name: t.name };
+  },
+  // 선생님 계정 신청: 관리자가 확인하고 비밀번호를 정해 계정을 만들어 줘요
+  requestAccount(req) {
+    const name = clean(req.name, 20), note = clean(req.note, 60), grade = cleanGrade(req.grade);
+    if (name.replace(/\s+/g, '').length < 2) throw new Error('이름을 두 글자 이상 적어 주세요.');
+    return withLock(() => {
+      const key = name.replace(/\s+/g, '');
+      if (rows('teachers').some(t => String(t.name).replace(/\s+/g, '') === key)) throw new Error('이미 같은 이름의 계정이 있어요. 비밀번호를 모르면 관리자에게 초기화를 부탁하세요.');
+      const pend = rows('requests').filter(r => r.status === 'pending');
+      if (pend.some(r => String(r.name).replace(/\s+/g, '') === key)) throw new Error('이미 신청했어요. 관리자가 확인할 때까지 기다려 주세요.');
+      if (pend.length >= 100) throw new Error('신청이 너무 많이 밀려 있어요. 관리자에게 직접 알려 주세요.');
+      append('requests', { id: 'r' + Utilities.getUuid().slice(0, 8), name, grade, note, status: 'pending', created: new Date() });
+      return {};
+    });
   },
   logout(req) { if (req.token) CacheService.getScriptCache().remove('t_' + req.token); },
   changePw(req) {
@@ -329,6 +344,24 @@ const API = {
         return { id: t.id, name: t.name, rooms: mine.length, messages: ms.filter(m => mine.indexOf(m.code) >= 0).length };
       })
     };
+  },
+  adminRequests(req) {
+    admin(req);
+    return { requests: rows('requests').filter(r => r.status === 'pending').map(r => ({ id: r.id, name: r.name, grade: Number(r.grade) || 0, note: r.note, created: r.created })) };
+  },
+  adminApprove(req) {
+    admin(req);
+    const r = rows('requests').find(x => x.id === req.id && x.status === 'pending');
+    if (!r) throw new Error('신청을 찾을 수 없어요. 새로고침해 주세요.');
+    const out = API.adminAddTeacher({ token: req.token, name: req.name || r.name, pw: req.pw });
+    setCell('requests', r._row, 'status', 'approved');
+    return out;
+  },
+  adminReject(req) {
+    admin(req);
+    const r = rows('requests').find(x => x.id === req.id && x.status === 'pending');
+    if (r) setCell('requests', r._row, 'status', 'rejected');
+    return {};
   },
   adminAddTeacher(req) {
     admin(req);
