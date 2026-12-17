@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한 해 돌아보기 상영회 관리자</title>
+<meta name="claude:search" content="한 해 돌아보기 상영회의 관리자 화면입니다. 관리자 비밀번호로 들어가 선생님을 추가·관리하고, 전교 전체 또는 학년별로 학생 글을 모아 상영하며, 배경을 관리합니다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<style>
+:root{color-scheme:light;--ink:#24324a;--mute:#667085;--acc:#3b63f6;--acc-h:#254ed8;--panel:rgba(255,255,255,.72);--panel-line:rgba(255,255,255,.95);--line:rgba(36,50,74,.1);--shadow:0 20px 60px rgba(67,89,146,.16);--shadow-sm:0 8px 24px rgba(50,68,110,.08)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:16px/1.7 "Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip;
+background:radial-gradient(circle at 12% 18%,rgba(255,207,112,.45),transparent 28%),radial-gradient(circle at 88% 14%,rgba(127,216,201,.45),transparent 30%),radial-gradient(circle at 75% 82%,rgba(255,159,181,.28),transparent 28%),linear-gradient(135deg,#f8fbff 0%,#fffdf7 45%,#f8fffc 100%);background-attachment:fixed}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+@keyframes pageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:16px clamp(16px,3vw,40px);max-width:1100px;margin:0 auto}
+header h1{margin:0;font-size:20px;font-weight:800;flex:1 1 220px;display:flex;align-items:center;gap:12px;letter-spacing:-.02em}
+.home{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none;border-radius:16px;transition:transform .2s}.home:hover{transform:translateY(-1px)}.home:hover .mark{box-shadow:0 12px 28px rgba(59,99,246,.4)}
+.mark{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#3b63f6,#8e9cff);color:#fff;font-size:20px;font-weight:800;box-shadow:0 10px 25px rgba(59,99,246,.28)}
+header a{color:var(--ink);font-weight:650;font-size:15px;text-decoration:none;padding:8px 6px}
+header a:hover{color:var(--acc)}
+.btn{border:1px solid var(--line);background:rgba(255,255,255,.82);border-radius:999px;padding:10px 18px;min-height:44px;cursor:pointer;font-weight:650;font-size:15px;color:var(--ink);transition:transform .2s,box-shadow .2s,background .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+.btn.pri{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:750;box-shadow:0 10px 24px rgba(59,99,246,.3)}
+.btn.pri:hover{background:var(--acc-h)}
+.grg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.gc{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.8);border:1px solid var(--line);text-decoration:none;color:var(--ink);transition:.2s}
+.gc:hover{transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+.gc b{font-size:20px}.gc span{font-size:13px;color:var(--mute)}.gc em{font-style:normal;font-weight:750;color:var(--acc);font-size:14px}
+.gc.off{opacity:.55}
+.btn.danger{color:#d4384f;border-color:rgba(212,56,79,.35)}.btn.danger:hover{background:#fff1f3}
+main{max-width:1100px;margin:0 auto;padding:20px clamp(16px,3vw,40px) 70px;animation:pageIn .5s ease}
+.box{background:var(--panel);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid var(--panel-line);border-radius:30px;padding:26px;box-shadow:var(--shadow)}
+.box[hidden]{display:none}
+.eyebrow{font-size:13px;font-weight:750;letter-spacing:.06em;color:var(--acc);margin:0 0 4px}
+h2{font-size:24px;font-weight:800;letter-spacing:-.025em;margin:0 0 12px}
+input{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px;min-height:46px;font-size:16px;width:100%}
+input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 4px rgba(59,99,246,.12)}
+.err{color:#e5486b;min-height:1.2em;margin:8px 0 0;font-size:14px}
+.mute{color:var(--mute);font-size:14px}
+.show{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;margin-bottom:22px}
+.show h2{font-size:clamp(26px,4vw,38px);font-weight:850;letter-spacing:-.028em;line-height:1.2;margin-bottom:8px}
+.show h2 em{display:block;font-style:normal;background:linear-gradient(100deg,#3b63f6 0%,#38bdf8 52%,#f59e0b 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.stat span{background:rgba(255,255,255,.78);border:1px solid rgba(36,50,74,.07);border-radius:16px;padding:10px 16px;font-size:14px;color:var(--mute)}
+.stat b{display:block;font-size:28px;line-height:1.1;font-weight:850;color:var(--ink)}
+.shows{display:grid;gap:10px}.show .shows .btn{font-size:16px;padding:14px 24px}
+.add{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;margin-bottom:10px}
+@media(max-width:600px){.add,.show{grid-template-columns:minmax(0,1fr)}}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:12px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:600;font-size:14px}
+td:first-child{font-weight:700}
+td .btn{padding:6px 12px;min-height:38px;font-size:14px;margin:2px}
+td.num{font-variant-numeric:tabular-nums}
+dialog{background:rgba(255,255,255,.97);color:var(--ink);border:1px solid var(--panel-line);border-radius:26px;padding:24px;width:min(92vw,380px);box-shadow:var(--shadow)}
+dialog::backdrop{background:rgba(36,50,74,.35);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+dialog h2{font-size:20px;margin-bottom:10px}
+.dact{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#24324a;color:#fff;padding:12px 18px;border-radius:16px;box-shadow:var(--shadow);display:none}
+.spg{display:grid;gap:12px}
+.sp{background:rgba(255,255,255,.82);border:1px solid rgba(36,50,74,.07);border-radius:22px;padding:16px 18px;box-shadow:0 8px 24px rgba(50,68,110,.08)}
+.sp h3{margin:0;font-size:17px;font-weight:800}
+.sp .code{font-size:34px;font-weight:850;letter-spacing:.12em;color:var(--acc);line-height:1.2;margin:4px 0}
+.sp .lk{color:var(--mute);font-size:12px;overflow-wrap:anywhere;margin:0 0 8px}
+.sp .cnt{font-size:14px;color:var(--mute);margin:0 0 10px}.sp .cnt b{color:var(--ink)}
+.sp .row{display:flex;gap:6px;flex-wrap:wrap}.sp .btn{padding:6px 12px;min-height:38px;font-size:14px}
+.sw{display:flex;align-items:center;gap:10px;margin:10px 0 4px;cursor:pointer;min-height:44px}.sw input{position:absolute;opacity:0}.sw span{position:relative;width:54px;height:32px;border-radius:999px;background:#e8eefc;box-shadow:inset 0 0 0 1px rgba(36,50,74,.08);transition:background .3s;flex:none}.sw span::after{content:'';position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:13px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2),0 3px 8px -2px rgba(0,0,0,.25);transition:transform .55s cubic-bezier(.3,1.5,.5,1)}.sw input:checked+span{background:var(--acc)}.sw input:checked+span::after{transform:translateX(22px)}.sw input:focus-visible+span{outline:2px solid var(--acc);outline-offset:3px}.sw b{font-size:14px}
+#rv{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.rvh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.rvh h3{margin:0;font-size:18px}
+.filt{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.filt button{background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 4px;min-height:44px;font-size:14px;color:var(--mute);cursor:pointer}
+.filt button[aria-selected=true]{border-color:var(--acc);color:var(--ink)}.filt b{color:var(--acc)}
+.ml{list-style:none;padding:0;margin:8px 0;max-height:460px;overflow:auto}
+.ml li{padding:10px 2px;border-bottom:1px solid var(--line)}
+.ml .tx{display:block}.ml .nm{color:var(--mute);font-size:13px}
+.ml .ac{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}.ml .ac .btn{padding:4px 12px;min-height:34px;font-size:13px}
+.ml .empty{color:var(--mute);text-align:center;padding:24px 0;border:0}
+.bdg{display:inline-block;font-size:12px;font-weight:700;color:#3b63f6;background:#eef2ff;border-radius:999px;padding:1px 9px;margin-bottom:3px}
+#qrBox{display:grid;place-items:center;background:#fff;padding:14px;border-radius:16px}
+.bigc{text-align:center;font-size:48px;font-weight:850;letter-spacing:.14em;color:var(--acc);margin:8px 0 0}
+.bgg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.bgi{background:rgba(255,255,255,.82);border:1px solid rgba(36,50,74,.07);border-radius:18px;padding:8px;text-align:center;transition:opacity .3s,transform .2s}
+.bgi:hover{transform:translateY(-2px)}
+.bgi img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px}
+.bgi b{display:block;font-size:14px;margin:6px 0}
+.bgi .btn{padding:5px 12px;min-height:36px;font-size:13px}
+.bgi.off{opacity:.55}.bgi.off img{filter:grayscale(1)}
+.bgi .tag{display:inline-block;font-size:11px;font-weight:700;color:#3b63f6;background:#eef2ff;border-radius:999px;padding:0 8px;margin-left:4px}
+#upPrev{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;margin:6px 0 10px;background:#eef2ff}
+#dB select{width:100%;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-height:46px;font-size:16px}
+#dB label{display:block;margin:10px 0 4px;font-size:14px;color:var(--mute)}
+.bgi.off b::after{content:" · 삭제됨";color:#e5486b;font-weight:600}
+footer{text-align:center;color:var(--mute);font-size:13px;padding:0 16px 30px}
+@media(max-width:600px){table{font-size:14px}.hide-s{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1><a class="home" href="./" title="처음 화면으로"><span class="mark" aria-hidden="true">한</span>한 해 돌아보기 상영회</a><span style="color:var(--mute);font-weight:600">· 관리자</span></h1>
+  <nav class="nav3d" aria-label="메뉴">
+  <a class="btn" href="./" style="text-decoration:none">🎬 상영 화면</a>
+  <button class="btn" id="bPw" hidden>🔑 관리자 비밀번호 바꾸기</button>
+  <button class="btn" id="bOut" hidden>로그아웃</button>
+  <button class="btn" id="bHelp" type="button" aria-label="사용법" title="사용법" style="width:44px;padding:0;font-size:18px;font-weight:850">?</button>
+  </nav>
+</header>
+<main>
+  <form class="box" id="login" style="max-width:420px;margin:40px auto">
+    <p class="eyebrow">ADMIN</p><h2 id="lH">🔐 관리자 로그인</h2>
+    <p class="mute" id="lD" hidden>처음 오셨네요. 앞으로 쓸 <strong>관리자 비밀번호</strong>를 정해 주세요. (6자 이상)</p>
+    <label for="pw" class="mute">관리자 비밀번호</label>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <div id="pw2W" hidden><label for="pw2" class="mute">한 번 더 입력</label><input id="pw2" type="password" autocomplete="new-password"></div>
+    <p class="err" id="lE"></p>
+    <button class="btn pri" id="lB" style="width:100%;margin-top:6px">들어가기</button>
+  </form>
+
+  <div id="app" hidden>
+    <section class="box show">
+      <div>
+        <p class="eyebrow">SCREENING</p>
+        <h2>우리 학교의 한 해를<em>한 화면에 모아서</em></h2>
+        <p class="mute" style="margin:0">학급에서 선생님이 <strong>상영으로 고른 글</strong>을 모아 전교 전체 또는 학년별로 상영합니다.</p>
+        <div class="stat"><span><b id="tot">0</b>상영 문구</span><span><b id="nRooms">0</b>학급</span><span><b id="nT">0</b>선생님</span></div>
+      </div>
+      <div class="shows"><a class="btn pri" href="./#all" style="text-decoration:none;text-align:center">▶ 전교 전체 상영</a></div>
+    </section>
+
+    <section class="box" style="margin-bottom:22px">
+      <p class="eyebrow">BY GRADE</p>
+      <h2>📚 학년별 상영</h2>
+      <p class="mute" style="margin:-4px 0 14px">학년을 누르면 그 학년 학급의 글만 모아 상영해요. 장면·설정은 학년마다 따로 저장돼요. 학년은 선생님이 반을 만들 때 고른 값이에요.</p>
+      <div class="grg" id="grg"></div>
+      <div id="spg" hidden></div>
+      <div id="rv" hidden>
+        <div class="rvh"><h3 id="rvT"></h3><button class="btn" type="button" id="rvX">닫기</button></div>
+        <div class="filt" role="tablist"><button type="button" data-f="pending" aria-selected="true">확인 대기 <b id="nP">0</b></button><button type="button" data-f="approved" aria-selected="false">상영 <b id="nA">0</b></button><button type="button" data-f="rejected" aria-selected="false">제외 <b id="nR">0</b></button></div>
+        <div style="margin:10px 0"><button class="btn" type="button" id="rvAll">대기 메시지 모두 상영</button></div>
+        <ul class="ml" id="ml"></ul>
+      </div>
+    </section>
+
+    <section class="box" style="margin-bottom:22px">
+      <p class="eyebrow">BACKGROUNDS</p>
+      <h2>🖼️ 배경 관리</h2>
+      <p class="mute" style="margin:-4px 0 14px">지운 배경은 모든 선생님의 장면 목록과 상영에서 빠져요. 기본 배경은 <strong>되살리기</strong>로 다시 쓸 수 있고, 직접 올린 배경은 지우면 완전히 사라져요.</p>
+      <div style="margin:0 0 14px"><button class="btn pri" type="button" id="bUp">＋ 배경 올리기</button><input type="file" id="upF" accept="image/*" hidden></div>
+      <div class="bgg" id="bgg"></div>
+    </section>
+
+    <section class="box">
+      <p class="eyebrow">TEACHERS</p><h2>👩‍🏫 선생님 관리</h2>
+      <form class="add" id="addF">
+        <input id="aN" maxlength="20" placeholder="선생님 이름 (예: 6-2 김하늘)" aria-label="선생님 이름" required>
+        <input id="aP" minlength="4" placeholder="처음 비밀번호 (4자 이상)" aria-label="처음 비밀번호" required>
+        <button class="btn pri">추가</button>
+      </form>
+      <p class="mute" style="margin:-6px 0 14px">선생님은 로그인 화면에서 이름을 고르고 이 비밀번호로 들어간 뒤, 직접 비밀번호를 바꿀 수 있어요.</p>
+      <table>
+        <thead><tr><th>이름</th><th class="hide-s">학급</th><th>상영 문구</th><th></th></tr></thead>
+        <tbody id="tb"></tbody>
+      </table>
+    </section>
+  </div>
+</main>
+<footer>© 우리 반 한 해 돌아보기 · 율포초등학교</footer>
+
+<dialog id="dlg"><form id="dF"><h2 id="dH"></h2><div id="dB"></div><p class="err" id="dE"></p><div class="dact"><button type="button" class="btn" id="dX">취소</button><button class="btn pri" id="dOk">확인</button></div></form></dialog>
+<div id="toast"></div>
+
+<script src="config.js?v=20261216"></script>
+<script src="loader.js?v=3"></script>
+<script src="menu.js?v=1"></script>
+<script src="help.js?v=4"></script>
+<script>
+{
+const $=s=>document.querySelector(s),URL_=(window.GAS_URL||'').trim();
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let tok='';try{tok=localStorage.getItem('gradshow-admin')||''}catch(e){}
+async function api(action,data={}){
+  if(!URL_)throw new Error('config.js에 GAS_URL을 먼저 넣어 주세요.');
+  const load=window.Loader&&!api.quiet&&['adminLogin','adminSetup','adminList','adminShow','adminUploadBg'].includes(action);if(load)Loader.start();
+  let j;try{const r=await fetch(URL_,{method:'POST',body:JSON.stringify({action,token:tok,...data})});j=await r.json()}
+  catch(e){throw new Error('서버에 연결하지 못했어요.')}finally{if(load)Loader.end()}
+  if(!j.ok){if(/로그인이 필요/.test(j.error||'')&&action!=='adminLogin')out();throw new Error(j.error||'오류가 났어요.')}
+  return j;
+}
+let tq;const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(tq);tq=setTimeout(()=>t.style.display='none',4000)};
+const dlg=$('#dlg');let run=null;
+function modal(h,b,ok,f){$('#dH').textContent=h;$('#dB').innerHTML=b;$('#dE').textContent='';$('#dOk').textContent=ok;run=f;dlg.showModal();const i=dlg.querySelector('input');if(i)i.focus()}
+$('#dX').onclick=()=>dlg.close();
+$('#dF').onsubmit=async e=>{e.preventDefault();$('#dOk').disabled=true;try{await run();dlg.close()}catch(err){$('#dE').textContent=err.message}finally{$('#dOk').disabled=false}};
+
+function ui(){const on=!!tok;if(!on)state();$('#login').hidden=on;$('#app').hidden=!on;$('#bPw').hidden=!on;$('#bOut').hidden=!on;if(on)load()}
+function out(){tok='';try{localStorage.removeItem('gradshow-admin')}catch(e){}ui()}
+let first=false;
+async function state(){try{first=!(await api('adminState')).hasAdmin}catch(e){$('#lE').textContent=e.message;return}
+  $('#lD').hidden=!first;$('#pw2W').hidden=!first;$('#pw2').required=first;$('#lH').textContent=first?'🔐 관리자 비밀번호 정하기':'🔐 관리자 로그인';$('#lB').textContent=first?'정하고 들어가기':'들어가기';$('#pw').autocomplete=first?'new-password':'current-password'}
+$('#login').onsubmit=async e=>{e.preventDefault();$('#lE').textContent='';
+  if(first&&$('#pw').value!==$('#pw2').value){$('#lE').textContent='두 비밀번호가 서로 달라요.';return}
+  try{tok=(await api(first?'adminSetup':'adminLogin',{pw:$('#pw').value})).token;first=false;try{localStorage.setItem('gradshow-admin',tok)}catch(e){}$('#pw').value='';ui()}catch(err){$('#lE').textContent=err.message}};
+$('#bOut').onclick=out;
+$('#bPw').onclick=()=>modal('관리자 비밀번호 바꾸기','<label for="f1" class="mute">새 비밀번호 (6자 이상)</label><input id="f1" type="password" minlength="6" required autocomplete="new-password">','바꾸기',async()=>{await api('adminChangePw',{newPw:$('#f1').value});toast('관리자 비밀번호를 바꿨어요.')});
+
+const SCN=[["chalk", "칠판"], ["chalk2", "벚꽃 칠판"], ["bubbles", "비눗방울 언덕"], ["cherry", "벚꽃 교정"], ["pinkcap", "분홍 학사모"], ["yulpo1", "율포초 노을"], ["yulpo2", "율포초 벚꽃"], ["yulpo3", "율포초 벚꽃길"], ["yulpo4", "율포초 봄 운동장"], ["yulpo5", "율포초 눈 오는 날"], ["yulpo6", "율포초 분홍 노을"], ["yulpo7", "율포초 수채화"], ["balloons2", "풍선 꽃밭"]];
+let hidden=new Set(),custom=[];
+let guestAutoOn=true;
+let list=[],sp={},allR=[],spRooms=[],rvCode='',rvMsgs=[],filt='pending';
+const glink=()=>new URL('write?g',location.href).href;
+/* 배경 관리 */
+function paintBg(){
+  $('#bgg').innerHTML=SCN.map(([id,n])=>`<div class="bgi${hidden.has(id)?' off':''}"><img src="img/th/${id}.webp?v=2" alt="" loading="lazy"><b>${esc(n)}</b><button class="btn" type="button" data-bg="${id}">${hidden.has(id)?'되살리기':'🗑 삭제'}</button></div>`).join('')+
+    custom.map(c=>`<div class="bgi"><img src="${/^data:image\//.test(c.thumb)?c.thumb:''}" alt=""><b>${esc(c.name)}<span class="tag">올린 배경</span></b><button class="btn" type="button" data-cu="${esc(c.id)}">🗑 삭제</button></div>`).join('');
+}
+$('#bgg').addEventListener('click',e=>{const b=e.target.closest('[data-cu]');if(!b)return;const c=custom.find(x=>x.id===b.dataset.cu);
+  modal('올린 배경 삭제',`<p class="mute">'${esc(c.name)}' 배경을 완전히 지울까요? 되살릴 수 없어요.</p>`,'삭제',async()=>{await api('adminDeleteBg',{id:c.id});custom=custom.filter(x=>x.id!==c.id);paintBg();toast('배경을 지웠어요.')})});
+/* 배경 올리기: 사진을 16:9로 맞춰 줄인 뒤 올립니다 */
+function shrink(img,w,h,q){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),r=Math.max(w/img.width,h/img.height),sw=w/r,sh=h/r;
+  x.drawImage(img,(img.width-sw)/2,(img.height-sh)/2,sw,sh,0,0,w,h);let d=c.toDataURL('image/webp',q);if(!d.startsWith('data:image/webp'))d=c.toDataURL('image/jpeg',q);return d}
+let upImg=null;
+$('#bUp').onclick=()=>$('#upF').click();
+$('#upF').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>25e6){toast('25MB보다 작은 사진을 골라 주세요.');return}
+  const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{upImg=im;
+    modal('배경 올리기',`<img id="upPrev" alt="미리보기" src="${shrink(im,640,360,.7)}"><p class="mute">16:9 화면에 맞게 가운데를 기준으로 잘라서 올려요.</p>
+<label for="uN">배경 이름</label><input id="uN" maxlength="20" required value="${esc(f.name.replace(/\.[^.]+$/,'').slice(0,20))}">
+<label for="uP">문구가 나올 자리</label><select id="uP"><option value="top">위쪽 하늘 (건물·사람이 아래에 있을 때)</option><option value="center">가운데 넓게</option><option value="full">화면 전체</option></select>
+<label for="uI">글씨 색</label><select id="uI"><option value="dark">어두운 글씨 (밝은 사진)</option><option value="light">밝은 글씨 (어두운 사진)</option></select>`,'올리기',async()=>{
+      let data=shrink(upImg,1920,1080,.82);if(data.length>1500000)data=shrink(upImg,1600,900,.72);if(data.length>1500000)data=shrink(upImg,1280,720,.65);
+      let thumb=shrink(upImg,320,180,.7);if(thumb.length>44000)thumb=shrink(upImg,240,135,.6);
+      const j=await api('adminUploadBg',{name:$('#uN').value.trim(),preset:$('#uP').value,ink:$('#uI').value,data,thumb});custom.push(j.scene);paintBg();toast(`'${j.scene.name}' 배경을 올렸어요.`)});
+    URL.revokeObjectURL(u)};im.onerror=()=>toast('이 파일은 사진으로 읽지 못했어요.');im.src=u};
+$('#bgg').onclick=async e=>{const b=e.target.closest('[data-bg]');if(!b)return;const id=b.dataset.bg,n=(SCN.find(x=>x[0]===id)||[])[1];
+  const nx=new Set(hidden);nx.has(id)?nx.delete(id):nx.add(id);
+  if(nx.size>=SCN.length){toast('배경은 하나 이상 남겨 두어야 해요.');return}
+  const go=async()=>{const j=await api('adminSetScenes',{hidden:[...nx]});hidden=new Set(j.hiddenScenes);paintBg();toast(hidden.has(id)?`'${n}' 배경을 지웠어요.`:`'${n}' 배경을 되살렸어요.`)};
+  if(nx.has(id))modal('배경 삭제',`<p class="mute">'${esc(n)}' 배경을 모든 선생님 목록과 상영에서 뺄까요? 나중에 되살릴 수 있어요.</p>`,'삭제',go);else{try{await go()}catch(err){toast(err.message)}}};
+function paintGrades(b){
+  $('#grg').innerHTML=[1,2,3,4,5,6].map(g=>{const rs=b.rooms.filter(r=>r.grade===g),n=b.messages.filter(m=>rs.some(r=>r.code===m.code)).length;
+    return `<a class="gc${rs.length?'':' off'}" href="./#g${g}"><b>${g}학년</b><span>${rs.length}개 반 · 상영 글 ${n}개</span><em>▶ 상영</em></a>`}).join('');
+}
+function paintSp(){
+  const c=sp.guest;if(!c){$('#spg').innerHTML='';return}
+  const r=spRooms.find(x=>x.code===c)||{};
+  $('#spg').innerHTML=`<div class="sp"><h3>💐 축하·감사 메시지 입장 링크</h3>
+  <label class="sw"><input type="checkbox" id="gOpen"${r.open?' checked':''}><span></span><b id="gOpenT">${r.open?'열려 있어요 · 누구나 들어올 수 있어요':'닫혀 있어요 · 아무도 들어올 수 없어요'}</b></label>
+  <div class="code">${esc(c)}</div><p class="lk">${esc(glink())}</p>
+  <label class="sw"><input type="checkbox" id="gAuto"${guestAutoOn?' checked':''}><span></span><b id="gAutoT">${guestAutoOn?'승인 없이 바로 상영 · 비속어는 자동으로 걸러요':'관리자가 확인한 뒤 상영'}</b></label>
+  <p class="cnt">확인 대기 <b>${r.pending||0}</b> · 상영 <b>${r.count||0}</b></p>
+  <div class="row"><button class="btn pri" type="button" data-rv="${esc(c)}" data-t="💐 축하·감사 메시지">메시지 확인</button><button class="btn" type="button" data-qr="${esc(c)}" data-t="💐 축하·감사 메시지">QR 크게</button><button class="btn" type="button" data-cp="1">링크 복사</button><a class="btn" href="qr.html" target="_blank" rel="noopener" style="text-decoration:none">📱 현장 QR 화면</a><button class="btn danger" type="button" data-clr="${esc(c)}">🗑️ 메시지 초기화</button></div></div>`;
+  $('#gAuto').onchange=async e=>{const on=e.target.checked;$('#gAutoT').textContent=on?'승인 없이 바로 상영 · 비속어는 자동으로 걸러요':'관리자가 확인한 뒤 상영';
+    try{await api('adminSetGuestAuto',{on});guestAutoOn=on;toast(on?'이제 축하·감사 메시지가 바로 상영돼요.':'이제 관리자가 확인한 메시지만 상영돼요.')}catch(err){toast(err.message);e.target.checked=!on}};
+  $('#gOpen').onchange=async e=>{const on=e.target.checked;$('#gOpenT').textContent=on?'열려 있어요 · 누구나 들어올 수 있어요':'닫혀 있어요 · 아무도 들어올 수 없어요';
+    try{await api('updateRoom',{code:c,open:on});r.open=on;toast(on?'축하·감사 메시지 링크를 열었어요.':'링크를 닫았어요.')}catch(err){toast(err.message);e.target.checked=!on}};
+}
+$('#spg').onclick=async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.rv){rvCode=b.dataset.rv;$('#rvT').textContent=b.dataset.t;$('#rv').hidden=false;filt='pending';setF();await loadRv();$('#rv').scrollIntoView({behavior:'smooth',block:'start'})}
+  if(b.dataset.clr){const c=b.dataset.clr;let all=[];try{all=(await api('messages',{code:c})).messages}catch(err){toast(err.message);return}
+    if(!all.length){toast('지울 축하·감사 메시지가 없어요.');return}
+    modal('축하·감사 메시지 초기화',`<p>축하·감사 메시지 <b>${all.length}개</b>(대기·상영·제외 모두)를 지워요. <b>되돌릴 수 없어요.</b></p><p class="mute">현장 QR 화면과 상영 화면에서도 사라져요. 학급 메시지는 그대로예요.</p><label for="fC">확인을 위해 <b>초기화</b>라고 써 주세요</label><input id="fC" autocomplete="off">`,'모두 지우기',async()=>{
+      if($('#fC').value.trim()!=='초기화')throw new Error("'초기화'라고 정확히 써 주세요.");
+      const ids=all.map(m=>m.id);for(let i=0;i<ids.length;i+=200)await api('deleteMessages',{code:c,ids:ids.slice(i,i+200)});
+      if(rvCode===c){rvMsgs=[];paintRv()}toast(`축하·감사 메시지 ${ids.length}개를 지웠어요.`);quietLoad()});return}
+  if(b.dataset.cp){try{await navigator.clipboard.writeText(glink());toast('링크를 복사했어요.')}catch(err){toast('복사가 막혔어요. 링크를 직접 선택해 복사해 주세요.')}}
+  if(b.dataset.qr){const c=b.dataset.qr;modal(b.dataset.t,`<p class="mute" style="text-align:center;margin:0 0 10px">📱 카메라로 찍으면 바로 축하·감사 메시지를 쓸 수 있어요</p><div id="qrBox"></div><p class="mute" style="text-align:center;margin:12px 0 0">또는 <b>${esc(glink().replace(/^https?:\/\//,'').replace(/\?g$/,''))}</b> 에서 번호</p><div class="bigc">${esc(c)}</div>`,'닫기',async()=>{});
+    try{if(!window.QRCode)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});new QRCode($('#qrBox'),{text:glink(),width:260,height:260})}catch(err){$('#qrBox').textContent='QR을 불러오지 못했어요.'}}
+};
+$('#rvX').onclick=()=>{$('#rv').hidden=true;rvCode=''};
+function setF(){document.querySelectorAll('#rv .filt button').forEach(x=>x.setAttribute('aria-selected',x.dataset.f===filt))}
+document.querySelectorAll('#rv .filt button').forEach(b=>b.onclick=()=>{filt=b.dataset.f;setF();paintRv()});
+async function loadRv(){try{rvMsgs=(await api('messages',{code:rvCode})).messages;paintRv()}catch(e){toast(e.message)}}
+function paintRv(){
+  const c=s=>rvMsgs.filter(m=>m.status===s).length;$('#nP').textContent=c('pending');$('#nA').textContent=c('approved');$('#nR').textContent=c('rejected');
+  const L=rvMsgs.filter(m=>m.status===filt);
+  $('#ml').innerHTML=L.length?L.map(m=>`<li data-id="${esc(m.id)}">${m.from==='guest'?`<span class="bdg">${m.to==='thanks'?'🙏 감사':'🎉 축하'}</span>`:''}<span class="tx">${esc(m.text)}</span>${m.name?`<span class="nm">— ${esc(m.name)}</span>`:''}<div class="ac">${filt!=='approved'?'<button class="btn" data-a="approved">상영</button>':''}${filt!=='rejected'?'<button class="btn" data-a="rejected">제외</button>':''}${filt!=='pending'?'<button class="btn" data-a="pending">대기로</button>':''}<button class="btn" data-a="del">삭제</button></div></li>`).join(''):'<li class="empty">이곳에 해당하는 메시지가 없어요.</li>';
+}
+async function quietLoad(){api.quiet=true;try{await load()}finally{api.quiet=false}}
+async function setSt(ids,st){rvMsgs.forEach(m=>{if(ids.includes(m.id))m.status=st});paintRv();try{await api('setStatus',{code:rvCode,ids,status:st});quietLoad()}catch(e){toast(e.message);loadRv()}}
+$('#ml').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.closest('li').dataset.id;
+  if(b.dataset.a==='del')modal('메시지 삭제','<p class="mute">지우면 되돌릴 수 없어요.</p>','삭제',async()=>{await api('deleteMessages',{code:rvCode,ids:[id]});rvMsgs=rvMsgs.filter(m=>m.id!==id);paintRv();quietLoad()});
+  else setSt([id],b.dataset.a)};
+$('#rvAll').onclick=()=>{const ids=rvMsgs.filter(m=>m.status==='pending').map(m=>m.id);if(ids.length)setSt(ids,'approved');else toast('확인 대기 메시지가 없어요.')};
+async function load(){
+  try{
+    const [a,b]=await Promise.all([api('adminList'),api('adminShow')]);
+    list=a.teachers;$('#nT').textContent=list.length;$('#tot').textContent=b.messages.length;$('#nRooms').textContent=b.rooms.length;paint();
+    try{const cf=await api('config');hidden=new Set(cf.hiddenScenes||[]);custom=cf.customScenes||[]}catch(e){}paintBg();
+    allR=b.rooms;paintGrades(b);
+  }catch(e){toast(e.message)}
+}
+function paint(){
+  $('#tb').innerHTML=list.length?list.map(t=>`<tr data-id="${esc(t.id)}"><td>${esc(t.name)}</td><td class="num hide-s">${t.rooms}</td><td class="num">${t.messages}</td><td style="text-align:right"><button class="btn" data-a="name">이름</button><button class="btn" data-a="pw">비밀번호 초기화</button><button class="btn" data-a="del">삭제</button></td></tr>`).join(''):'<tr><td colspan="4" class="mute" style="text-align:center;padding:28px">아직 선생님이 없어요. 위에서 추가해 주세요.</td></tr>';
+}
+$('#addF').onsubmit=async e=>{e.preventDefault();
+  try{const j=await api('adminAddTeacher',{name:$('#aN').value.trim(),pw:$('#aP').value});list.push(j.teacher);paint();toast(`${j.teacher.name} 선생님을 추가했어요.`);$('#aN').value='';$('#aP').value=''}catch(err){toast(err.message)}};
+$('#tb').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;const id=b.closest('tr').dataset.id,t=list.find(x=>x.id===id);
+  if(b.dataset.a==='name')modal('이름 바꾸기',`<input id="f1" maxlength="20" value="${esc(t.name)}" required aria-label="이름">`,'저장',async()=>{await api('adminRename',{id,name:$('#f1').value.trim()});t.name=$('#f1').value.trim();paint()});
+  if(b.dataset.a==='pw')modal(`${t.name} 비밀번호 초기화`,'<label for="f1" class="mute">새 비밀번호 (4자 이상)</label><input id="f1" minlength="4" required>','초기화',async()=>{await api('adminResetPw',{id,pw:$('#f1').value});toast('비밀번호를 바꿨어요. 선생님께 알려 주세요.')});
+  if(b.dataset.a==='del')modal(`${t.name} 삭제`,`<p class="mute">이 선생님의 학급 ${t.rooms}개와 문구가 모두 지워지고 되돌릴 수 없어요.</p>`,'삭제',async()=>{await api('adminDeleteTeacher',{id});list=list.filter(x=>x.id!==id);paint();load()});
+};
+$('#bHelp').onclick=()=>Help.open('teacher',{only:true});
+ui();
+}
+</script>
+</body>
+</html>

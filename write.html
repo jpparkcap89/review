@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한 해 돌아보기 · 글 쓰기</title>
+<meta name="claude:search" content="학생이 학급 번호 네 자리를 입력하고 한 해를 돌아보는 글(기억에 남는 순간, 친구에게 고마운 점, 선생님께 한마디, 다음 학년의 나에게)을 남기는 화면입니다. 이름은 비워 두면 익명으로 보내지고, 선생님이 확인한 글만 상영 화면에 나옵니다. 밝은 파스텔 바탕에 반투명 유리 카드와 파랑 그라데이션 제목이 있습니다.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<style>
+:root{color-scheme:light;--ink:#24324a;--muted:#667085;--primary:#3b63f6;--primary-hover:#254ed8;--panel:rgba(255,255,255,.72);--panel-line:rgba(255,255,255,.95);--line:rgba(36,50,74,.12);--shadow:0 20px 60px rgba(67,89,146,.16);--shadow-sm:0 8px 24px rgba(50,68,110,.08);
+--ux-surface:#fff;--ux-surface-2:#f4f7ff;--ux-surface-3:#e8eefc;--ux-ink:#24324a;--ux-ink-2:#667085;--ux-ink-3:#98a2b3;--ux-line:rgba(36,50,74,.07);--ux-line-2:rgba(36,50,74,.15);--ux-accent:#3b63f6;--ux-accent-soft:rgba(59,99,246,.12);--ux-mint:#2bb39a;--ux-danger:#e5486b;--ux-ease:cubic-bezier(.2,.8,.2,1);--ux-spring:cubic-bezier(.34,1.45,.64,1)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.7 "Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;display:flex;flex-direction:column;align-items:center;padding:34px 16px 40px;overflow-x:clip;
+background:radial-gradient(circle at 12% 18%,rgba(255,207,112,.45),transparent 28%),radial-gradient(circle at 88% 14%,rgba(127,216,201,.45),transparent 30%),radial-gradient(circle at 75% 82%,rgba(255,159,181,.28),transparent 28%),linear-gradient(135deg,#f8fbff 0%,#fffdf7 45%,#f8fffc 100%);background-attachment:fixed}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+.blob{position:fixed;z-index:-1;border-radius:50%;filter:blur(40px);opacity:.55;animation:float 8s ease-in-out infinite}
+@keyframes float{50%{transform:translate(10px,-18px)}}
+@keyframes pageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.pill{display:inline-block;border-radius:999px;padding:8px 15px;background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(59,99,246,.14);color:var(--primary);font-size:14px;font-weight:750;box-shadow:var(--shadow-sm)}
+h1{margin:16px 0 22px;text-align:center;font-size:clamp(30px,7vw,44px);font-weight:850;letter-spacing:-.028em;line-height:1.2}
+h1 em{display:block;font-style:normal;background:linear-gradient(100deg,#3b63f6 0%,#38bdf8 52%,#f59e0b 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.card{width:min(100%,480px);background:var(--panel);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid var(--panel-line);border-radius:30px;padding:26px 22px;box-shadow:var(--shadow);animation:pageIn .5s ease}
+.card[hidden]{display:none}
+label{display:block;font-weight:700;margin:0 0 8px}
+textarea,.in{width:100%;border:1px solid var(--line);border-radius:16px;background:#fff;padding:12px 14px;font-size:17px}
+textarea{min-height:130px;resize:vertical;font-family:"Nanum Pen Script",cursive;font-size:29px;line-height:1.3}
+textarea:focus,.in:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 4px rgba(59,99,246,.12)}
+.lab{font-weight:700;margin:0 0 8px}
+.seg2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+#toWrap .seg2{grid-template-columns:repeat(2,1fr)}
+#toWrap .seg2 span{font-size:15px;padding:0 4px;text-align:center;word-break:keep-all}
+.seg2 input{position:absolute;opacity:0;pointer-events:none}
+.seg2 span{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:16px;border:1px solid var(--line);background:#fff;font-weight:700;cursor:pointer;transition:all .25s cubic-bezier(.34,1.45,.64,1)}
+.seg2 input:checked+span{background:var(--primary);color:#fff;border-color:var(--primary);box-shadow:0 8px 18px -6px rgba(59,99,246,.5);transform:translateY(-2px)}
+.seg2 input:focus-visible+span{outline:2px solid var(--primary);outline-offset:3px}
+.cnt{text-align:right;color:var(--muted);font-size:13px;margin:4px 0 14px}
+.btn{width:100%;border:0;border-radius:999px;background:var(--primary);color:#fff;font-weight:750;font-size:17px;padding:14px;min-height:54px;cursor:pointer;margin-top:18px;box-shadow:0 10px 24px rgba(59,99,246,.3);transition:background .2s,transform .2s}
+.btn:hover{background:var(--primary-hover);transform:translateY(-2px)}
+.btn:disabled{opacity:.6;transform:none}
+.room{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:18px}
+.room b{font-size:20px;font-weight:800}
+.room button{background:rgba(255,255,255,.78);border:1px solid var(--line);border-radius:999px;color:var(--primary);font-weight:650;font-size:14px;padding:6px 14px;cursor:pointer;min-height:40px}
+.note{background:rgba(255,207,112,.22);border-radius:16px;padding:12px 14px;font-size:14px;color:#6b4e16;margin:14px 0 0;line-height:1.6}
+.err{color:#e5486b;font-size:15px;min-height:1.2em;margin:10px 0 0}
+.done{text-align:center}.done .big{font-size:56px;line-height:1}.done h2{font-size:24px;font-weight:850;letter-spacing:-.028em;margin:10px 0 4px}
+.done p{color:var(--muted);margin:0}
+.qhelp{position:fixed;top:16px;right:16px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(59,99,246,.14);background:rgba(255,255,255,.85);color:var(--primary);font-size:19px;font-weight:850;cursor:pointer;box-shadow:var(--shadow-sm);transition:transform .2s}
+.qhelp:hover{transform:translateY(-2px) rotate(-8deg)}
+footer{margin-top:28px;color:var(--muted);font-size:13px;text-align:center}
+/* Lucian UX/UI Prompt #026 인증번호 입력 — 학급 번호 4자리로 바꿈 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#026 */
+.ux{font-family:inherit;color:var(--ux-ink);-webkit-tap-highlight-color:transparent}
+
+.u026{position:relative;width:100%;min-height:250px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.u026-ic{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#3b63f6,#8e9cff);box-shadow:0 10px 25px rgba(59,99,246,.28);transition:background .5s var(--ux-ease)}
+.u026-ic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.u026.is-ok .u026-ic{background:linear-gradient(140deg,#2FD8A8,#119C72)}
+.u026-t{margin:16px 0 0;font-size:18px;font-weight:760;letter-spacing:-.03em}
+.u026-s{margin:6px 0 20px;font-size:13.5px;color:var(--ux-ink-3)}
+.u026-s b{color:var(--ux-ink-2);font-weight:650}
+.u026-row{position:relative;display:flex;gap:8px}
+.u026-row i.sep{width:10px;align-self:center;height:2px;border-radius:2px;background:var(--ux-line-2)}
+.u026-c{position:relative;width:58px;height:70px;border-radius:14px;background:var(--ux-surface);box-shadow:inset 0 0 0 1.5px var(--ux-line-2);display:grid;place-items:center;overflow:hidden;
+  font-size:32px;font-weight:800;font-variant-numeric:tabular-nums;transition:box-shadow .25s var(--ux-ease),background-color .4s var(--ux-ease),color .4s,transform .45s var(--ux-spring)}
+.u026-c span{display:block;animation:u026-in .4s var(--ux-spring)}
+@keyframes u026-in{from{transform:translateY(70%);opacity:0}}
+.u026-c.cur{box-shadow:inset 0 0 0 2px var(--ux-accent),0 0 0 4px var(--ux-accent-soft)}
+.u026-c.cur::after{content:"";position:absolute;left:50%;top:16px;bottom:16px;width:2px;margin-left:-1px;border-radius:1px;background:var(--ux-accent);animation:u026-blink 1s steps(1) infinite}
+.u026-c.cur.has::after{display:none}
+@keyframes u026-blink{50%{opacity:0}}
+.u026.is-check .u026-c{animation:u026-wave .5s var(--ux-ease);animation-delay:calc(var(--i) * 60ms)}
+@keyframes u026-wave{40%{transform:translateY(-8px)}}
+.u026.is-ok .u026-c{background:color-mix(in srgb,var(--ux-mint) 14%,var(--ux-surface));box-shadow:inset 0 0 0 2px var(--ux-mint);color:var(--ux-mint);transition-delay:calc(var(--i) * 50ms)}
+.u026.is-bad .u026-row{animation:u026-shake .45s var(--ux-ease)}
+.u026.is-bad .u026-c{box-shadow:inset 0 0 0 2px var(--ux-danger);color:var(--ux-danger)}
+@keyframes u026-shake{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+.u026-real{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;font-size:16px;cursor:text;caret-color:transparent;color:transparent;background:transparent}
+.u026-msg{height:20px;margin:16px 0 0;font-size:13.5px;font-weight:650;color:var(--ux-ink-3);transition:color .3s var(--ux-ease)}
+.u026.is-ok .u026-msg{color:var(--ux-mint)}
+.u026.is-bad .u026-msg{color:var(--ux-danger)}
+.u026-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.u026-real:focus-visible{outline:none}
+</style>
+</head>
+<body>
+<span class="blob" style="width:220px;height:220px;background:#ffcf70;top:6%;left:-60px" aria-hidden="true"></span>
+<span class="blob" style="width:240px;height:240px;background:#7fd8c9;top:40%;right:-80px;animation-delay:-3s" aria-hidden="true"></span>
+<button type="button" class="qhelp" id="bHelp" aria-label="사용법" title="사용법">?</button>
+<span class="pill">📖 우리 반 한 해 돌아보기</span>
+<h1>1년 동안 어땠나요?<em>추억을 남겨 주세요</em></h1>
+
+<!-- Lucian UX/UI Prompt #026 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#026 -->
+<div class="card" id="s1">
+  <div class="ux u026">
+    <span class="u026-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 10 12 5l8 5-8 5z"/><path d="M7 12v4c3 2 7 2 10 0v-4"/></svg></span>
+    <p class="u026-t">학급 번호를 입력해 주세요</p>
+    <p class="u026-s">선생님이 알려 준 <b>숫자 4자리</b></p>
+    <div class="u026-row">
+      <span class="u026-c" style="--i:0"></span><span class="u026-c" style="--i:1"></span><span class="u026-c" style="--i:2"></span><span class="u026-c" style="--i:3"></span>
+      <input class="u026-real" id="code" type="text" inputmode="numeric" autocomplete="off" maxlength="4" aria-label="학급 번호 4자리">
+    </div>
+    <p class="u026-msg">네 자리를 다 넣으면 바로 들어가요</p>
+    <span class="u026-live" aria-live="polite"></span>
+  </div>
+</div>
+
+<form class="card" id="s2" hidden>
+  <div class="room"><b id="rTitle"></b><button type="button" id="bBack">학급 바꾸기</button></div>
+  <div id="toWrap"><p class="lab">📖 무엇을 쓸까요?</p>
+    <div class="seg2" role="radiogroup" aria-label="글 주제"><label><input type="radio" name="to" value="moment" checked><span>✨ 기억에 남는 순간</span></label><label><input type="radio" name="to" value="friend"><span>🤝 친구에게 고마운 점</span></label><label><input type="radio" name="to" value="teacher"><span>🍎 선생님께 한마디</span></label><label><input type="radio" name="to" value="future"><span>🚀 다음 학년의 나에게</span></label></div></div>
+  <label for="txt" id="txtL">✏️ 내 글</label>
+  <textarea id="txt" maxlength="80" required placeholder="체육대회 날 우리 반이 다 같이 응원했던 순간!"></textarea>
+  <div class="cnt"><span id="n">0</span> / 80</div>
+  <label for="nm">🙂 이름 <span style="font-weight:400;color:var(--muted)">(선택 · 적지 않으면 이름 없이 나와요)</span></label>
+  <input id="nm" class="in" maxlength="20" autocomplete="off" placeholder="예: 지우">
+  <p class="note">친구를 놀리거나 <strong>누구 이야기인지 알 수 있는 내용은 피해 주세요.</strong> 선생님이 확인한 글만 화면에 나와요.</p>
+  <p class="err" id="e2"></p>
+  <button class="btn" id="b2">보내기</button>
+</form>
+
+<div class="card done" id="s3" hidden>
+  <div class="big" aria-hidden="true">💌</div>
+  <h2>잘 전해졌어요!</h2>
+  <p>선생님이 확인한 뒤 <strong>우리 반 돌아보기 화면</strong>에 나와요.</p>
+  <button class="btn" id="bMore">한 줄 더 쓰기</button>
+</div>
+<footer>© 우리 반 한 해 돌아보기 · 율포초등학교</footer>
+
+<script src="config.js?v=20261216"></script>
+<script src="loader.js?v=3"></script>
+<script src="help.js?v=4"></script>
+<script>
+{
+const $=s=>document.querySelector(s),URL_=(window.GAS_URL||'').trim();
+async function api(action,data){
+  if(!URL_)throw new Error('아직 준비 중이에요. 선생님께 알려 주세요.');
+  const load=window.Loader&&(action==='roomInfo'||action==='submit'||action==='guestState');if(load)Loader.start(action==='submit'?'<em>추억</em>을 우리 반 화면으로<br>보내는 중<span class="fl-dots"></span>':'');
+  let j;try{const r=await fetch(URL_,{method:'POST',body:JSON.stringify({action,...data})});j=await r.json()}
+  catch(e){throw new Error('연결이 잠깐 끊겼어요. 다시 해 주세요.')}finally{if(load)Loader.end()}
+  if(!j.ok)throw new Error(j.error||'오류가 났어요. 잠시 뒤 다시 해 주세요.');return j;
+}
+let code='',kind='class',auto=false;
+const step=n=>['s1','s2','s3'].forEach((id,i)=>$('#'+id).hidden=i!==n-1);
+
+/* Lucian #026: 보이지 않는 입력칸 하나가 키보드·붙여넣기를 받고, 화면의 네 칸은 그 값을 그립니다 */
+const root=$('.u026'),input=$('#code'),cells=[...root.querySelectorAll('.u026-c')],msg=root.querySelector('.u026-msg'),live=root.querySelector('.u026-live');
+const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;let prev='';
+const say=t=>{msg.textContent=t;live.textContent=t};
+function paint(){
+  const v=input.value;
+  cells.forEach((c,i)=>{const ch=v[i]||'';if(ch!==(prev[i]||''))c.innerHTML=ch?'<span>'+ch+'</span>':'';c.classList.toggle('has',!!ch);c.classList.toggle('cur',document.activeElement===input&&i===Math.min(v.length,3))});
+  prev=v;
+}
+async function verify(){
+  root.classList.add('is-check');say('학급을 찾는 중');
+  const t0=Date.now();let res,err;
+  try{res=await api('roomInfo',{code:input.value});if(!res.room.open)err='지금은 글을 받지 않고 있어요.'}catch(e){err=e.message}
+  await new Promise(r=>setTimeout(r,Math.max(0,(rm?60:640)-(Date.now()-t0))));
+  root.classList.remove('is-check');
+  if(!err){root.classList.add('is-ok');say(res.room.title+'에 들어가요');input.blur();code=input.value;setup(res.room);
+    setTimeout(()=>{step(2);root.classList.remove('is-ok');$('#txt').focus()},rm?100:700)}
+  else{root.classList.add('is-bad');say(err);setTimeout(()=>{root.classList.remove('is-bad');input.value='';paint();input.focus()},rm?600:1400)}
+}
+input.addEventListener('input',()=>{input.value=input.value.replace(/\D/g,'').slice(0,4);root.classList.remove('is-ok');paint();if(input.value.length===4)verify()});
+input.addEventListener('focus',paint);input.addEventListener('blur',paint);
+
+/* 주제마다 예시 글을 바꿔 보여 줘요 */
+const PH={moment:'체육대회 날 우리 반이 다 같이 응원했던 순간!',friend:'내가 힘들 때 먼저 말 걸어 줘서 고마웠어.',teacher:'선생님, 1년 동안 재미있게 가르쳐 주셔서 감사합니다!',future:'다음 학년에는 발표를 더 자신 있게 해 보자!'};
+document.querySelectorAll('input[name=to]').forEach(x=>x.onchange=()=>{$('#txt').placeholder=PH[x.value]});
+function setup(r){kind='class';$('#rTitle').textContent=r.title}
+$('#bBack').onclick=()=>{code='';input.value='';paint();say('네 자리를 다 넣으면 바로 들어가요');step(1);input.focus()};
+$('#txt').oninput=()=>$('#n').textContent=$('#txt').value.length;
+let last=0;
+$('#s2').onsubmit=async e=>{
+  e.preventDefault();$('#e2').textContent='';
+  const text=$('#txt').value.trim();if(text.length<2){$('#e2').textContent='두 글자 이상 적어 주세요.';return}
+  if(Date.now()-last<8000){$('#e2').textContent='조금만 기다렸다가 보내 주세요.';return}
+  $('#b2').disabled=true;$('#b2').textContent='보내는 중…';
+  const to=(document.querySelector('input[name=to]:checked')||{}).value;
+  try{const sr=await api('submit',{code,text,name:$('#nm').value.trim(),to});$('#s3 p').innerHTML='선생님이 확인한 뒤 <strong>우리 반 돌아보기 화면</strong>에 나와요.';last=Date.now();$('#txt').value='';$('#n').textContent=0;step(3)}
+  catch(err){$('#e2').textContent=err.message}
+  finally{$('#b2').disabled=false;$('#b2').textContent='보내기'}
+};
+$('#bHelp').onclick=()=>Help.open('student',{only:true});
+$('#bMore').onclick=()=>{step(2);$('#txt').focus()};
+const qs=new URLSearchParams(location.search),q=qs.get('c');
+if(q&&/^\d{4}$/.test(q)){input.value=q;paint();verify()}else{input.focus();paint()}
+}
+</script>
+</body>
+</html>

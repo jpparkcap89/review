@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한 해 돌아보기 상영회 사용법</title>
+<meta name="claude:search" content="한 해 돌아보기 상영회의 사용 안내입니다. 교사용은 로그인, 학년과 반 만들기, 학급 번호와 QR 안내, 학생 글 확인과 상영, 장면과 상영 설정, 관리자의 전교·학년별 상영을 설명하고, 학생용은 학급 번호로 들어가 주제를 골라 글을 쓰는 방법을 설명합니다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<style>
+:root{color-scheme:light;--ink:#24324a;--mute:#667085;--acc:#3b63f6;--line:rgba(36,50,74,.08);--shadow-sm:0 8px 24px rgba(50,68,110,.08)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:16px/1.7 "Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+background:radial-gradient(circle at 12% 18%,rgba(255,207,112,.4),transparent 28%),radial-gradient(circle at 88% 14%,rgba(127,216,201,.4),transparent 30%),linear-gradient(135deg,#f8fbff 0%,#fffdf7 45%,#f8fffc 100%);background-attachment:fixed}
+body.embed{background:transparent}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.wrap{max-width:760px;margin:0 auto;padding:30px 20px 40px}
+.embed .wrap{padding:6px 4px 20px}
+.top{text-align:center;margin-bottom:22px}
+.top h1{font-size:clamp(26px,5vw,36px);font-weight:850;letter-spacing:-.028em;line-height:1.25;margin:0}
+.top h1 em{display:block;font-style:normal;background:linear-gradient(100deg,#3b63f6 0%,#38bdf8 52%,#f59e0b 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.embed .top{display:none}
+.seg{display:flex;gap:6px;justify-content:center;margin:0 auto 22px;padding:5px;width:max-content;max-width:100%;border-radius:999px;background:rgba(255,255,255,.7);border:1px solid #fff;box-shadow:var(--shadow-sm)}
+.seg a{padding:9px 20px;border-radius:999px;color:var(--mute);font-weight:700;text-decoration:none;min-height:44px;display:flex;align-items:center}
+.seg a[aria-current=true]{background:var(--acc);color:#fff;box-shadow:0 8px 18px -6px rgba(59,99,246,.5)}
+.embed .seg{display:none}
+section[hidden]{display:none}
+.lead{color:var(--mute);margin:0 0 18px}
+.lead strong{color:var(--ink)}
+ol.steps{list-style:none;counter-reset:s;padding:0;margin:0;display:grid;gap:12px}
+ol.steps>li{counter-increment:s;position:relative;padding:16px 18px 16px 64px;border-radius:20px;background:rgba(255,255,255,.82);border:1px solid var(--line);box-shadow:var(--shadow-sm)}
+ol.steps>li::before{content:counter(s);position:absolute;left:16px;top:16px;width:34px;height:34px;border-radius:12px;display:grid;place-items:center;font-weight:800;color:#fff;background:linear-gradient(135deg,#3b63f6,#8e9cff);box-shadow:0 6px 14px rgba(59,99,246,.3)}
+ol.steps h3{margin:2px 0 4px;font-size:17px;font-weight:800;letter-spacing:-.02em}
+ol.steps p,ol.steps ul{margin:0;color:#3d4a63;font-size:15px}
+ol.steps ul{padding-left:18px}
+ol.steps li li{margin:2px 0}
+.k{display:inline-block;padding:1px 9px;border-radius:999px;background:#eef2ff;color:var(--acc);font-weight:700;font-size:14px;white-space:nowrap}
+kbd{font:inherit;font-size:13px;background:#eef2ff;border-radius:6px;padding:1px 7px}
+.note{margin-top:16px;padding:14px 16px;border-radius:18px;background:rgba(255,207,112,.22);color:#6b4e16;font-size:15px}
+.note b{color:#4d3608}
+.note ul{margin:6px 0 0;padding-left:18px}
+.admin{margin-top:22px}
+.admin h2{font-size:20px;font-weight:800;margin:0 0 10px;letter-spacing:-.02em}
+footer{text-align:center;color:var(--mute);font-size:13px;margin-top:26px}
+.embed footer{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1>한 해 돌아보기 상영회<em>사용법</em></h1></div>
+  <nav class="seg" aria-label="사용법 고르기"><a href="#teacher" data-v="teacher">👩‍🏫 교사</a><a href="#student" data-v="student">🎓 학생</a></nav>
+
+  <section id="teacher" aria-label="교사 사용법">
+    <p class="lead">반을 만들고 <strong>학급 번호·QR</strong>을 알려 준 뒤, 들어온 문구를 <strong>확인해서 상영</strong>하면 됩니다.</p>
+    <ol class="steps">
+      <li><h3>로그인</h3><p>위 메뉴 <span class="k">👩‍🏫 선생님 로그인</span>에서 내 이름을 고르고 비밀번호를 넣어요. 처음 비밀번호는 관리자에게 받고, 로그인 뒤 <span class="k">○○○ 선생님</span>을 눌러 직접 바꿀 수 있어요.</p></li>
+      <li><h3>반 만들기</h3><p>메뉴의 반 선택 상자에서 <span class="k">＋ 새 반 만들기</span>를 고르고 <strong>학년</strong>을 고르고 반 이름(예: 3-2)을 넣어요. 학년은 관리자의 학년별 상영에 쓰이고, <span class="k">반 이름·학년</span> 버튼으로 나중에 바꿀 수 있어요. <strong>4자리 학급 번호</strong>가 생기고 QR 화면이 바로 떠요. 반은 여러 개 만들 수 있고, 반마다 문구·장면·설정이 따로 저장돼요.</p></li>
+      <li><h3>학생에게 알려 주기</h3><ul>
+        <li><span class="k">📝 문구</span> 탭 → <span class="k">QR·번호 띄우기</span>로 교실 화면에 QR과 학급 번호를 크게 보여 줘요.</li>
+        <li><span class="k">링크 복사</span>로 학급 번호가 들어간 링크를 보낼 수도 있어요.</li>
+        <li><span class="k">학생 문구 받기</span> 스위치를 끄면 더 이상 문구를 받지 않아요.</li></ul></li>
+      <li><h3>문구 확인하기</h3><ul>
+        <li>학생 문구는 <span class="k">확인 대기</span>에 먼저 모여요. 20초마다 저절로 새로 불러와요.</li>
+        <li><span class="k">상영</span>을 누른 문구만 화면에 나오고, <span class="k">제외</span>한 문구는 나오지 않아요.</li>
+        <li><span class="k">고치기</span>로 맞춤법을 다듬고, <span class="k">대기 문구 모두 상영</span>으로 한 번에 넘길 수 있어요.</li>
+        <li>아래 칸에서 선생님이 직접 문구를 더할 수도 있어요.</li>
+        <li>글마다 학생이 고른 주제(✨ 기억에 남는 순간 · 🤝 친구에게 · 🍎 선생님께 · 🚀 다음 학년의 나에게)가 표시돼요.</li></ul></li>
+      <li><h3>장면과 상영 설정</h3><ul>
+        <li><span class="k">🎞️ 장면</span>: 칠판, 율포초 학교 그림, 벚꽃 교정, 비눗방울 언덕 등에서 고르고, <span class="k">여러 장면 섞기</span>를 켜면 고른 장면이 무작위로 바뀌어요.</li>
+        <li>기본으로 <span class="k">🔀 메시지 순서 무작위</span>와 <span class="k">🔁 반복 재생</span>이 켜져 있어요. 끝까지 상영하면 순서를 새로 섞어 처음부터 다시 상영해요.</li>
+        <li><span class="k">주제별로 나눠 상영</span>을 켜 두면 '기억에 남는 순간 → 친구에게 → 선생님께 → 다음 학년의 나에게' 순서로 제목 화면과 함께 상영돼요.</li>
+        <li><span class="k">상영 방식</span>을 <span class="k">이모티콘과 함께 떠오르기</span>로 바꾸면 메시지가 유리 알약 모양으로 화면 곳곳에서 천천히 둥둥 떠오르고, 글마다 주제에 맞는 이모티콘(기억에 남는 순간 ✨📸, 친구에게 🤝💖, 선생님께 🍎💐, 다음 학년의 나에게 🚀🌱 등)이 1~2개 붙어 함께 올라가요. '한 화면에 띄울 문구' 숫자의 1.5배만큼 함께 떠다니고, '화면당 시간'이 길수록 천천히 떠올라요.</li>
+        <li><span class="k">여는 화면</span>은 3장까지 정할 수 있어요. 예를 들어 1장 '3학년 2반의 한 해', 2장 '봄부터 겨울까지, 우리가 함께한 날들'처럼 적으면 상영 시작 때 차례로 나와요. 제목을 비운 화면은 건너뛰어요.</li>
+        <li><span class="k">메시지가 나타나는 방식</span>에서 ✍️ 손글씨, 🎆 폭죽, 🎈 풍선, 💬 단톡방, ⌨️ 타자기, 📝 롤링페이퍼, ✈️ 종이비행기, 🌠 별똥별, 💌 편지 중에 고를 수 있어요. 여러 개를 함께 고르면 화면마다 그중 하나가 무작위로 나와요('모두 고르기'도 있어요). 배경은 그대로이고 메시지 등장 모습만 바뀌어요. 반마다 따로 저장돼요.</li>
+        <li>관리자 상영에서 <span class="k">현장 QR</span>을 켜면 흐린 배경 위로 작은 메시지들이 줄지어 흘러 올라가는 <strong>라이브 화면</strong>으로 바뀌어요.</li>
+        <li><span class="k">⚙️ 상영 설정</span>: 한 화면 문구 수, 화면당 시간, 글씨체, 글자 크기, 여는·맺음 화면, 배경 음악을 정해요. 배경 음악은 <strong>배꽃 날리던 봄날</strong>, <strong>배꽃날이</strong> 중에 고르거나 <strong>두 곡 이어서 재생</strong>할 수 있고, 스위치로 끌 수도 있어요.</li></ul></li>
+      <li><h3>상영하기</h3><p><span class="k">▶ 상영 시작</span>을 누르면 전체화면으로 처음부터 상영돼요. <kbd>Space</kbd> 재생·일시정지, <kbd>→</kbd> 다음, <kbd>←</kbd> 이전, <kbd>Home</kbd> 처음으로, <kbd>F</kbd> 전체화면, <kbd>Esc</kbd> 끝내기.</p></li>
+    </ol>
+    <div class="admin" id="admin">
+      <h2>⚙️ 관리자</h2>
+      <ol class="steps">
+        <li><h3>관리자 화면 열기</h3><p>화면 맨 아래 <strong>톱니바퀴</strong>를 눌러요. 처음 한 번은 관리자 비밀번호를 정하고, 그다음부터는 그 비밀번호로 들어가요.</p></li>
+        <li><h3>선생님 추가·관리</h3><p>선생님 이름(예: 6-1 김하늘)과 처음 비밀번호를 넣어 추가해요. 비밀번호를 잊은 선생님은 <span class="k">비밀번호 초기화</span>로 새로 정해 줘요.</p></li>
+        <li><h3>배경 관리</h3><p>관리자 화면 <strong>🖼️ 배경 관리</strong>에서 쓰지 않을 배경을 <span class="k">🗑 삭제</span>하면 모든 선생님 목록과 상영에서 빠져요. <span class="k">되살리기</span>로 다시 쓸 수 있어요. <span class="k">＋ 배경 올리기</span>로 학교 사진 등을 올려 새 배경으로 쓸 수도 있어요(문구 자리·글씨 색 선택, 최대 30개).</p></li>
+        <li><h3>전교 전체 상영</h3><p>관리자 화면의 <span class="k">▶ 전교 전체 상영</span>은 모든 반에서 상영으로 고른 글을 모아 보여 줘요(반 이름도 함께 나와요). 오른쪽 '문구' 탭에서 학급을 빼거나 <span class="k">○학년만</span> 버튼으로 한 학년만 고를 수 있어요.</p></li>
+        <li><h3>학년별 상영</h3><p>관리자 화면 <strong>📚 학년별 상영</strong>에서 학년 카드를 누르면 그 학년 학급의 글만 모아 상영해요. 장면·여는 화면·설정은 학년마다 따로 저장돼요. 예를 들어 학년 말 발표회에서 그 학년만 띄울 때 좋아요.</p></li>
+      </ol>
+    </div>
+    <div class="note"><b>알아 두세요</b><ul>
+      <li>로그인은 6시간 동안 유지돼요. 상영하는 날에는 상영 전에 다시 로그인해 두세요.</li>
+      <li>비밀번호를 10번 틀리면 10분 동안 로그인할 수 없어요.</li>
+      <li>누가 썼는지, 누구 이야기인지 알 수 있는 문구는 상영 전에 꼭 걸러 주세요.</li></ul></div>
+  </section>
+
+  <section id="student" aria-label="학생 사용법" hidden>
+    <p class="lead">선생님이 알려 준 <strong>학급 번호 4자리</strong>로 들어가 <strong>한 해를 돌아보는 글</strong>을 남겨요.</p>
+    <ol class="steps">
+      <li><h3>들어가기</h3><ul>
+        <li>선생님이 보여 준 <strong>QR</strong>을 휴대폰 카메라로 찍으면 바로 들어가요.</li>
+        <li>또는 메뉴의 <span class="k">🎓 학생 로그인</span>을 누르고 학급 번호 4자리를 넣어요.</li></ul></li>
+      <li><h3>무엇을 쓸까요?</h3><p><span class="k">✨ 기억에 남는 순간</span>, <span class="k">🤝 친구에게 고마운 점</span>, <span class="k">🍎 선생님께 한마디</span>, <span class="k">🚀 다음 학년의 나에게</span> 중에 골라요. 여러 번 써서 주제마다 하나씩 남겨도 좋아요.</p></li>
+      <li><h3>문구 쓰기</h3><p>전하고 싶은 말을 <strong>80자 안</strong>으로 적어요.</p></li>
+      <li><h3>이름은 골라서</h3><p>이름 칸은 <strong>써도 되고 비워도 돼요.</strong> 비워 두면 화면에 이름 없이 문구만 나와요.</p></li>
+      <li><h3>보내기</h3><p><span class="k">보내기</span>를 누르면 끝! 선생님이 확인한 글만 우리 반 돌아보기 화면에 나와요. 더 쓰고 싶으면 <span class="k">한 줄 더 쓰기</span>를 눌러요.</p></li>
+    </ol>
+    <div class="note"><b>이것만은 지켜 주세요</b><ul>
+      <li>누가 썼는지, 누구 이야기인지 알아볼 수 있는 내용은 쓰지 않아요.</li>
+      <li>친구를 놀리거나 속상하게 할 수 있는 말은 쓰지 않아요.</li>
+      <li>함께한 시간이 고마웠던 마음을 담아 주세요. 😊</li></ul></div>
+  </section>
+  <footer>© 우리 반 한 해 돌아보기 · 율포초등학교</footer>
+</div>
+<script>
+{
+const q=new URLSearchParams(location.search);
+if(q.has('embed'))document.body.classList.add('embed');
+const only=q.get('only');
+if(only==='student')document.getElementById('admin').hidden=true;
+function show(){
+  let v=(location.hash||'#teacher').slice(1);if(v!=='student')v='teacher';
+  if(only&&only!==v)v=only;
+  document.getElementById('teacher').hidden=v!=='teacher';document.getElementById('student').hidden=v!=='student';
+  document.querySelectorAll('.seg a').forEach(a=>a.setAttribute('aria-current',String(a.dataset.v===v)));
+  if(only)document.querySelector('.seg').hidden=true;
+}
+addEventListener('hashchange',show);show();
+}
+</script>
+</body>
+</html>
