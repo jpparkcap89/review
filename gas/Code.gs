@@ -13,7 +13,7 @@
 
 const SHEETS = {
   teachers: ['id', 'name', 'salt', 'hash', 'created'],
-  rooms: ['code', 'title', 'owner', 'open', 'settings', 'created', 'grade'],
+  rooms: ['code', 'title', 'owner', 'open', 'settings', 'created', 'grade', 'parent'],
   messages: ['id', 'code', 'text', 'name', 'status', 'created', 'from', 'to'],
   backgrounds: ['id', 'name', 'preset', 'ink', 'thumb', 'created'],
   bgdata: ['id', 'part', 'data']
@@ -30,10 +30,10 @@ function setup() {
     sh.setFrozenRows(1);
     SHEETS[n].forEach((k, i) => { if (TEXT_KEYS.indexOf(k) >= 0) sh.getRange(1, i + 1, sh.getMaxRows(), 1).setNumberFormat('@'); });
   });
-  PropertiesService.getScriptProperties().setProperty('SETUP_V', '4');
+  PropertiesService.getScriptProperties().setProperty('SETUP_V', '5');
 }
 function ensure() {
-  if (PropertiesService.getScriptProperties().getProperty('SETUP_V') !== '4') withLock(setup);
+  if (PropertiesService.getScriptProperties().getProperty('SETUP_V') !== '5') withLock(setup);
 }
 
 function doGet() {
@@ -154,12 +154,12 @@ function newCode() {
 }
 function roomOut(r) {
   let s = {}; try { s = JSON.parse(r.settings || '{}'); } catch (e) {}
-  return { code: r.code, title: r.title, open: r.open === true || r.open === 'TRUE', settings: s, kind: kindOf(r.code), grade: gradeOf(r) };
+  return { code: r.code, title: r.title, open: r.open === true || r.open === 'TRUE', settings: s, kind: kindOf(r.code), grade: gradeOf(r), parent: r.parent === true || r.parent === 'TRUE' };
 }
 /* 학년: 저장된 값이 없으면 반 이름 앞 숫자(예: 3-1 → 3)로 짐작해요 */
 function gradeOf(r) { const g = Number(r.grade); if (g >= 1 && g <= 6) return g; const m = String(r.title || '').match(/^\s*([1-6])/); return m ? Number(m[1]) : 0; }
 function cleanGrade(g) { g = Number(g); return g >= 1 && g <= 6 ? Math.floor(g) : ''; }
-const TOPICS = ['moment', 'friend', 'teacher', 'future'];
+const TOPICS = ['moment', 'friend', 'teacher', 'future', 'parent'];
 function msgOut(m) { return { id: m.id, code: m.code, text: m.text, name: m.name, status: m.status, created: m.created, from: m.from || 'student', to: TOPICS.includes(m.to) ? m.to : 'moment' }; }
 
 /* ---------- API ---------- */
@@ -203,6 +203,7 @@ const API = {
     const r = myRoom(req);
     if (req.title !== undefined) setCell('rooms', r._row, 'title', clean(req.title, 40) || r.title);
     if (req.grade !== undefined) setCell('rooms', r._row, 'grade', cleanGrade(req.grade));
+    if (req.parent !== undefined) setCell('rooms', r._row, 'parent', !!req.parent);
     if (req.open !== undefined) setCell('rooms', r._row, 'open', !!req.open);
     if (req.settings !== undefined) setCell('rooms', r._row, 'settings', JSON.stringify(req.settings).slice(0, 20000));
   },
@@ -228,7 +229,7 @@ const API = {
   roomInfo(req) {
     const r = rows('rooms').find(x => x.code === String(req.code || '').replace(/\D/g, ''));
     if (!r) throw new Error('학급 번호를 찾을 수 없어요. 선생님께 다시 확인해 주세요.');
-    const o = roomOut(r), room = { code: o.code, title: o.title, open: o.open, kind: o.kind };
+    const o = roomOut(r), room = { code: o.code, title: o.title, open: o.open, kind: o.kind, parent: o.parent };
     return { room: room };
   },
   // 축하·감사 메시지 입장 링크(write?g): 관리자가 열어 둔 경우에만 들어갈 수 있어요
@@ -250,7 +251,10 @@ const API = {
     if (isBad(text) || isBad(name)) throw new Error('바르고 고운 말로 다시 써 주세요 🙂');
     const r = rows('rooms').find(x => x.code === code);
     if (!r) throw new Error('반 코드를 찾을 수 없어요.');
-    if (!roomOut(r).open) throw new Error('지금은 글을 받지 않고 있어요.');
+    const ro = roomOut(r);
+    // 학부모 메시지는 담임 선생님이 '학부모 메시지 받기'를 켠 반에만 쓸 수 있어요
+    if (req.to === 'parent') { if (!ro.parent) throw new Error('이 반은 지금 학부모 메시지를 받지 않고 있어요.'); }
+    else if (!ro.open) throw new Error('지금은 글을 받지 않고 있어요.');
     const cache = CacheService.getScriptCache(), k = 'rate_' + code, n = Number(cache.get(k) || 0);
     if (n > 60) throw new Error('잠시 뒤에 다시 보내 주세요.');
     cache.put(k, String(n + 1), 60);

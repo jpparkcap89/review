@@ -89,7 +89,7 @@ footer{margin-top:28px;color:var(--muted);font-size:13px;text-align:center}
 <span class="blob" style="width:240px;height:240px;background:#7fd8c9;top:40%;right:-80px;animation-delay:-3s" aria-hidden="true"></span>
 <button type="button" class="qhelp" id="bHelp" aria-label="사용법" title="사용법">?</button>
 <span class="pill">📖 우리 반 한 해 돌아보기</span>
-<h1>1년 동안 어땠나요?<em>추억을 남겨 주세요</em></h1>
+<h1>1년 동안 어땠나요?<em>종업식 추억을 남겨 주세요</em></h1>
 
 <!-- Lucian UX/UI Prompt #026 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#026 -->
 <div class="card" id="s1">
@@ -123,7 +123,7 @@ footer{margin-top:28px;color:var(--muted);font-size:13px;text-align:center}
 <div class="card done" id="s3" hidden>
   <div class="big" aria-hidden="true">💌</div>
   <h2>잘 전해졌어요!</h2>
-  <p>선생님이 확인한 뒤 <strong>우리 반 돌아보기 화면</strong>에 나와요.</p>
+  <p>선생님이 확인한 뒤 <strong>종업식 날 우리 반 화면</strong>에 나와요.</p>
   <button class="btn" id="bMore">한 줄 더 쓰기</button>
 </div>
 <footer>© 우리 반 한 해 돌아보기 · 율포초등학교</footer>
@@ -156,7 +156,7 @@ function paint(){
 async function verify(){
   root.classList.add('is-check');say('학급을 찾는 중');
   const t0=Date.now();let res,err;
-  try{res=await api('roomInfo',{code:input.value});if(!res.room.open)err='지금은 글을 받지 않고 있어요.'}catch(e){err=e.message}
+  try{res=await api('roomInfo',{code:input.value});if(PAR?!res.room.parent:!res.room.open)err=PAR?'이 반은 지금 학부모 메시지를 받지 않고 있어요.':'지금은 글을 받지 않고 있어요.'}catch(e){err=e.message}
   await new Promise(r=>setTimeout(r,Math.max(0,(rm?60:640)-(Date.now()-t0))));
   root.classList.remove('is-check');
   if(!err){root.classList.add('is-ok');say(res.room.title+'에 들어가요');input.blur();code=input.value;setup(res.room);
@@ -169,7 +169,13 @@ input.addEventListener('focus',paint);input.addEventListener('blur',paint);
 /* 주제마다 예시 글을 바꿔 보여 줘요 */
 const PH={moment:'체육대회 날 우리 반이 다 같이 응원했던 순간!',friend:'내가 힘들 때 먼저 말 걸어 줘서 고마웠어.',teacher:'선생님, 1년 동안 재미있게 가르쳐 주셔서 감사합니다!',future:'다음 학년에는 발표를 더 자신 있게 해 보자!'};
 document.querySelectorAll('input[name=to]').forEach(x=>x.onchange=()=>{$('#txt').placeholder=PH[x.value]});
-function setup(r){kind='class';$('#rTitle').textContent=r.title}
+function setup(r){kind='class';$('#rTitle').textContent=PAR?r.title+' 학부모 메시지':r.title}
+/* 학부모 모드(write?c=1234&p): 주제 고르기 없이 '학부모님의 응원'으로 보내요 */
+const PAR=new URLSearchParams(location.search).has('p');
+if(PAR){document.title='학부모 응원 메시지 쓰기';$('.pill').textContent='👪 학부모님의 응원 메시지';
+  $('h1').innerHTML='한 해 동안 애쓴 아이들에게<em>응원 한마디 남겨 주세요</em>';$('#toWrap').hidden=true;$('#txtL').textContent='✏️ 응원 메시지';
+  $('#txt').placeholder='1년 동안 씩씩하게 지낸 너희들이 정말 자랑스러워!';$('#nm').placeholder='예: 지우 엄마';
+  $('.note').innerHTML='아이 이름이나 <strong>누구 이야기인지 알 수 있는 내용은 피해 주세요.</strong> 담임 선생님이 확인한 메시지만 종업식 화면에 나와요.'}
 $('#bBack').onclick=()=>{code='';input.value='';paint();say('네 자리를 다 넣으면 바로 들어가요');step(1);input.focus()};
 $('#txt').oninput=()=>$('#n').textContent=$('#txt').value.length;
 let last=0;
@@ -178,8 +184,8 @@ $('#s2').onsubmit=async e=>{
   const text=$('#txt').value.trim();if(text.length<2){$('#e2').textContent='두 글자 이상 적어 주세요.';return}
   if(Date.now()-last<8000){$('#e2').textContent='조금만 기다렸다가 보내 주세요.';return}
   $('#b2').disabled=true;$('#b2').textContent='보내는 중…';
-  const to=(document.querySelector('input[name=to]:checked')||{}).value;
-  try{const sr=await api('submit',{code,text,name:$('#nm').value.trim(),to});$('#s3 p').innerHTML='선생님이 확인한 뒤 <strong>우리 반 돌아보기 화면</strong>에 나와요.';last=Date.now();$('#txt').value='';$('#n').textContent=0;step(3)}
+  const to=PAR?'parent':(document.querySelector('input[name=to]:checked')||{}).value;
+  try{const sr=await api('submit',{code,text,name:$('#nm').value.trim(),to});$('#s3 p').innerHTML=PAR?'담임 선생님이 확인한 뒤 <strong>종업식 화면</strong>에 나와요. 감사합니다!':'선생님이 확인한 뒤 <strong>종업식 날 우리 반 화면</strong>에 나와요.';last=Date.now();$('#txt').value='';$('#n').textContent=0;step(3)}
   catch(err){$('#e2').textContent=err.message}
   finally{$('#b2').disabled=false;$('#b2').textContent='보내기'}
 };

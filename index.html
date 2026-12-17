@@ -193,6 +193,7 @@ legend{padding:0 6px;color:var(--mute);font-size:13px}
 .filt button[aria-selected=true]{border-color:var(--acc);color:var(--ink)}.filt b{color:var(--acc)}
 .grs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.grs .btn{min-height:34px;padding:4px 12px;font-size:13px}
 .gb{display:inline-block;font-size:11px;font-weight:800;color:#fff;background:var(--acc);border-radius:999px;padding:1px 8px;margin-right:6px}
+.share.par{margin-top:10px}
 .ml{list-style:none;padding:0;margin:8px 0;max-height:420px;overflow:auto;border-top:1px solid var(--line)}
 .ml li{padding:10px 2px;border-bottom:1px solid var(--line)}
 .ml .tx{display:block;font-size:15px}.bdg{display:inline-block;font-size:12px;font-weight:700;color:#3b63f6;background:#eef2ff;border-radius:999px;padding:1px 9px;margin-bottom:3px}.ml .nm{color:var(--mute);font-size:12px}
@@ -243,7 +244,12 @@ dialog.wide{width:min(94vw,460px)}
       <div><span class="hint" style="margin:0">학급 번호</span><div class="code" id="rCode"></div></div>
       <div class="sbtn"><button class="btn" id="bCopy">링크 복사</button><button class="btn" id="bQR">QR·번호 띄우기</button></div>
       <div class="link" id="rLink"></div>
-      <label class="u433-row u433-sw-row">학생 문구 받기<input class="u433-in" type="checkbox" role="switch" id="rOpen"><span class="u433-sw" aria-hidden="true"></span></label>
+      <label class="u433-row u433-sw-row">학생 글 받기<input class="u433-in" type="checkbox" role="switch" id="rOpen"><span class="u433-sw" aria-hidden="true"></span></label>
+    </div>
+    <div class="share par">
+      <label class="u433-row u433-sw-row">👪 학부모 메시지 받기<input class="u433-in" type="checkbox" role="switch" id="rPar"><span class="u433-sw" aria-hidden="true"></span></label>
+      <p class="hint" style="margin:4px 0 0">켜면 학부모님이 링크·QR로 <b>로그인 없이</b> 우리 반 아이들에게 응원 메시지를 남겨요. 선생님이 확인한 메시지만 상영돼요.</p>
+      <div class="sbtn" id="parBtns" hidden><button class="btn" id="bPCopy">학부모 링크 복사</button><button class="btn" id="bPQR">학부모 QR 띄우기</button></div>
     </div>
     <div class="filt" role="tablist">
       <button data-f="pending" aria-selected="true">확인 대기 <b id="nP">0</b></button>
@@ -281,7 +287,7 @@ dialog.wide{width:min(94vw,460px)}
     <label class="u433-row u433-sw-row">🔀 메시지 순서 무작위 (반복할 때마다 새로 섞기)<input class="u433-in" type="checkbox" role="switch" id="shuffle"><span class="u433-sw" aria-hidden="true"></span></label>
     <label class="u433-row u433-sw-row">🔁 끝나면 처음부터 반복 재생<input class="u433-in" type="checkbox" role="switch" id="loop"><span class="u433-sw" aria-hidden="true"></span></label>
     <label class="u433-row u433-sw-row" id="liveRow" hidden>현장 QR 함께 띄우기 (오른쪽 위 QR · 새 메시지 이어 상영)<input class="u433-in" type="checkbox" role="switch" id="liveQR"><span class="u433-sw" aria-hidden="true"></span></label>
-    <label class="u433-row u433-sw-row">주제별로 나눠 상영 (기억에 남는 순간 → 친구에게 → 선생님께 → 다음 학년의 나에게)<input class="u433-in" type="checkbox" role="switch" id="sections"><span class="u433-sw" aria-hidden="true"></span></label>
+    <label class="u433-row u433-sw-row">주제별로 나눠 상영 (기억에 남는 순간 → 친구에게 → 선생님께 → 다음 학년의 나에게 → 학부모님의 응원)<input class="u433-in" type="checkbox" role="switch" id="sections"><span class="u433-sw" aria-hidden="true"></span></label>
     <div class="f"><label for="mode">상영 방식</label><select id="mode"><option value="slide">한 화면씩 넘기기</option><option value="rise">이모티콘과 함께 떠오르기</option></select></div>
     <div class="f"><span class="lb">메시지가 나타나는 방식 <small>(한 화면씩 넘기기 · 여러 개 고르면 화면마다 무작위)</small></span>
       <div class="effs" id="effs" role="group" aria-label="메시지가 나타나는 방식">
@@ -305,14 +311,14 @@ dialog.wide{width:min(94vw,460px)}
     <fieldset><legend>여는 화면 · 닫는 화면</legend>
       <label class="u433-row u433-sw-row">처음에 제목 화면 보이기<input class="u433-in" type="checkbox" role="switch" id="useOpen" checked><span class="u433-sw" aria-hidden="true"></span></label>
       <p class="hint" style="margin:0 0 8px">여는 화면은 3장까지 차례로 보여 줘요. 제목을 비워 두면 그 화면은 건너뛰어요.</p>
-      <div class="opn"><b>1</b><div class="f"><input type="text" id="openT" aria-label="여는 화면 1 제목" placeholder="예: 3학년 2반의 한 해" value="우리 반의 한 해"></div>
-      <div class="f"><input type="text" id="openS" aria-label="여는 화면 1 작은 글씨" placeholder="작은 글씨 (선택)" value="1년 동안의 추억을 함께 돌아봐요"></div></div>
+      <div class="opn"><b>1</b><div class="f"><input type="text" id="openT" aria-label="여는 화면 1 제목" placeholder="예: 3학년 2반 종업식" value="우리 반의 한 해"></div>
+      <div class="f"><input type="text" id="openS" aria-label="여는 화면 1 작은 글씨" placeholder="작은 글씨 (선택)" value="종업식 · 1년 동안의 추억을 함께 돌아봐요"></div></div>
       <div class="opn"><b>2</b><div class="f"><input type="text" id="openT2" aria-label="여는 화면 2 제목" placeholder="예: 봄부터 겨울까지, 우리가 함께한 날들"></div>
       <div class="f"><input type="text" id="openS2" aria-label="여는 화면 2 작은 글씨" placeholder="작은 글씨 (선택)"></div></div>
       <div class="opn"><b>3</b><div class="f"><input type="text" id="openT3" aria-label="여는 화면 3 제목" placeholder="예: 친구들이 남긴 마음을 함께 볼까요?"></div>
       <div class="f"><input type="text" id="openS3" aria-label="여는 화면 3 작은 글씨" placeholder="작은 글씨 (선택)"></div></div>
       <label class="u433-row u433-sw-row">마지막에 맺음 화면 보이기<input class="u433-in" type="checkbox" role="switch" id="useEnd" checked><span class="u433-sw" aria-hidden="true"></span></label>
-      <div class="f"><input type="text" id="endT" aria-label="맺음 문구" value="함께해서 행복했던 1년, 고마워!"></div>
+      <div class="f"><input type="text" id="endT" aria-label="맺음 문구" value="함께해서 행복했던 1년, 다음 학년에서도 화이팅!"></div>
     </fieldset>
     <fieldset><legend>배경 음악</legend>
       <label class="u433-row u433-sw-row">🎵 배경 음악 틀기<input class="u433-in" type="checkbox" role="switch" id="bgmOn"><span class="u433-sw" aria-hidden="true"></span></label>
@@ -521,7 +527,7 @@ const SAMPLE=`3월 첫날 떨리던 자기소개가 생각나요. - 지우
 책을 한 달에 다섯 권씩 읽는 내가 되자.
 새 친구에게 먼저 인사하는 사람이 될 거야. - 하준`;
 
-const D={eff:['write'],scene:['chalk'],mix:false,bgm:true,bgmTrack:'under',loop:true,mode:'slide',sections:true,liveQR:false,text:SAMPLE,shuffle:true,per:4,dur:9,font:'auto',size:1,useOpen:true,openT:'우리 반의 한 해',openS:'1년 동안의 추억을 함께 돌아봐요',openT2:'',openS2:'',openT3:'',openS3:'',useEnd:true,endT:'함께해서 행복했던 1년, 고마워!',vol:.6};
+const D={eff:['write'],scene:['chalk'],mix:false,bgm:true,bgmTrack:'under',loop:true,mode:'slide',sections:true,liveQR:false,text:SAMPLE,shuffle:true,per:4,dur:9,font:'auto',size:1,useOpen:true,openT:'우리 반의 한 해',openS:'종업식 · 1년 동안의 추억을 함께 돌아봐요',openT2:'',openS2:'',openT3:'',openS3:'',useEnd:true,endT:'함께해서 행복했던 1년, 다음 학년에서도 화이팅!',vol:.6};
 let S={...D};
 try{Object.assign(S,JSON.parse(localStorage.getItem('gradshow-v1')||'{}'))}catch(e){}
 const RKEYS=['eff','loop','bgm','bgmTrack','mode','liveQR','sections','scene','mix','shuffle','per','dur','font','size','useOpen','openT','openS','openT2','openS2','openT3','openS3','useEnd','endT'];
@@ -644,7 +650,7 @@ $('#bgmReset').onclick=()=>{if(userBgm)URL.revokeObjectURL(userBgm);userBgm='';$
 /* ---------- playlist ---------- */
 let list=[],idx=0,total=0;
 function build(){
-  const grpOf=m=>['moment','friend','teacher','future'].includes(m.to)?m.to:'moment';
+  const grpOf=m=>['moment','friend','teacher','future','parent'].includes(m.to)?m.to:'moment';
   const byOf=m=>{if(!allMode||!showClass)return m.name||'';const r=allRooms.find(x=>x.code===m.code);return[m.name,r?r.title:''].filter(Boolean).join(' · ')};
   let ms=(auth&&!room&&!allMode)?[]:room?msgList.filter(m=>m.status==='approved'&&(!allMode||allSel.has(m.code))).map(m=>({id:m.id,t:m.text,by:byOf(m),g:grpOf(m)})):lines().map(l=>{const k=l.lastIndexOf(' - ');const t=k>0?l.slice(0,k).trim():l,g=/선생님/.test(t)?'teacher':/다음 학년|되자|될 거야|해 보자/.test(t)?'future':/고마/.test(t)?'friend':'moment';return{t,by:k>0?l.slice(k+3).trim():'',g}});
   if(S.shuffle)ms=ms.map(m=>[Math.random(),m]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
@@ -670,7 +676,7 @@ function build(){
   $('#stN').textContent=total+'개';$('#stS').textContent=list.length+'개';
   $('#stT').textContent=`약 ${Math.floor(sec/60)?Math.floor(sec/60)+'분 ':''}${Math.round(sec%60)}초`;
 }
-const GROUPS=[{id:'moment',t:'✨ 기억에 남는 순간',sub:'우리 반의 1년을 돌아봐요',scene:''},{id:'friend',t:'🤝 친구야, 고마워',sub:'친구에게 전하는 마음',scene:''},{id:'teacher',t:'🍎 선생님께 한마디',sub:'1년 동안 감사했습니다',scene:''},{id:'future',t:'🚀 다음 학년의 나에게',sub:'새 학년 다짐',scene:''}];
+const GROUPS=[{id:'moment',t:'✨ 기억에 남는 순간',sub:'우리 반의 1년을 돌아봐요',scene:''},{id:'friend',t:'🤝 친구야, 고마워',sub:'친구에게 전하는 마음',scene:''},{id:'teacher',t:'🍎 선생님께 한마디',sub:'1년 동안 감사했습니다',scene:''},{id:'future',t:'🚀 다음 학년의 나에게',sub:'새 학년 다짐',scene:''},{id:'parent',t:'👪 학부모님의 응원',sub:'우리 아이들에게 보내는 마음',scene:''}];
 const dur=s=>s.type==='msg'?S.dur+Math.max(0,s.items.length-3)*.8:5;
 
 /* ---------- layout slots ---------- */
@@ -716,7 +722,7 @@ function riseStart(){
   if(!riseMs.length)msgs.insertAdjacentHTML('beforeend',`<div class="rise-empty">${qrOn()?'📱 오른쪽 위 QR을 찍고<br>첫 메시지를 남겨 주세요! 💌':'아직 상영할 메시지가 없어요.'}</div>`);
 }
 function riseSpawn(delay){
-  if(!delay&&riseNew.length){const n=riseNew.shift();riseNewLeft[n.id]=1;riseFloat({t:n.text,by:n.name||'',g:['moment','friend','teacher','future'].includes(n.to)?n.to:'moment'},riseSet(riseScene_(riseI)),0,true);return}
+  if(!delay&&riseNew.length){const n=riseNew.shift();riseNewLeft[n.id]=1;riseFloat({t:n.text,by:n.name||'',g:['moment','friend','teacher','future','parent'].includes(n.to)?n.to:'moment'},riseSet(riseScene_(riseI)),0,true);return}
   if(!riseMs.length)return;
   if(riseI>0&&riseI%riseMs.length===0&&S.shuffle)build();
   const m=riseMs[riseI%riseMs.length],sc=riseSet(riseScene_(riseI));
@@ -725,7 +731,7 @@ function riseSpawn(delay){
 }
 /* 메시지 알약 하나를 띄웁니다. 바로 앞 메시지들과 가장 멀리 떨어진 자리를 골라 겹치지 않게 해요 */
 /* 메시지 종류에 맞는 이모티콘을 1~2개 골라 메시지 알약에 붙여요 */
-const EMOS={moment:['✨','📸','🎈','🌈','⭐'],friend:['🤝','😊','💖','🥰','👍'],teacher:['🍎','💐','🙏','🌷'],future:['🚀','🌱','⭐','💪','🌟']};
+const EMOS={moment:['✨','📸','🎈','🌈','⭐'],friend:['🤝','😊','💖','🥰','👍'],teacher:['🍎','💐','🙏','🌷'],future:['🚀','🌱','⭐','💪','🌟'],parent:['💐','💝','👏','🌷','🥰']};
 function emoFor(k){const p=EMOS[k]||EMOS.friends,a=p[Math.random()*p.length|0];let h=`<i class="em" aria-hidden="true">${a}</i>`;if(Math.random()<.45){let b;do b=p[Math.random()*p.length|0];while(b===a&&p.length>1);h+=`<i class="em r" aria-hidden="true">${b}</i>`}return h}
 /* 겹침 막기: 같은 속도로 올라가니, 맨 아래 메시지가 바닥에서 올라간 뒤에만 새 메시지를 띄워요 */
 function riseRoom(){const mb=msgs.getBoundingClientRect().bottom,gap=msgs.clientHeight*.02;let low=-1e9;msgs.querySelectorAll('.rm>div').forEach(d=>{const b=d.getBoundingClientRect().bottom;if(b>low)low=b});return low<mb-gap}
@@ -1004,7 +1010,7 @@ async function openRoom(code){
   Object.assign(S,base,room.settings||{});SYNC.forEach(f=>f());paintThumbs();
   $('#ml').innerHTML='<li class="empty">불러오는 중…</li>';['#nP','#nA','#nR'].forEach(i=>$(i).textContent='0');
   const link=new URL('write?c='+code,location.href).href;
-  $('#rCode').textContent=code;$('#rLink').textContent=link;$('#rOpen').checked=room.open!==false;
+  $('#rCode').textContent=code;$('#rLink').textContent=link;$('#rOpen').checked=room.open!==false;$('#rPar').checked=!!room.parent;$('#parBtns').hidden=!room.parent;
   authUI();await refresh(true);
 }
 let filt='pending',polling;
@@ -1021,7 +1027,7 @@ function paintList(){
   const c=s=>msgList.filter(m=>m.status===s).length;
   $('#nP').textContent=c('pending');$('#nA').textContent=c('approved');$('#nR').textContent=c('rejected');
   const L=msgList.filter(m=>m.status===filt);
-  $('#ml').innerHTML=L.length?L.map(m=>`<li data-id="${esc(m.id)}"><span class="bdg">${{moment:'✨ 기억에 남는 순간',friend:'🤝 친구에게',teacher:'🍎 선생님께',future:'🚀 다음 학년의 나에게'}[m.to]||'✨ 기억에 남는 순간'}</span><span class="tx">${esc(m.text)}</span>${m.name?`<span class="nm">— ${esc(m.name)}</span>`:''}<div class="ac">${filt!=='approved'?'<button class="ok" data-a="approved">상영</button>':''}${filt!=='rejected'?'<button class="no" data-a="rejected">제외</button>':''}${filt!=='pending'?'<button data-a="pending">대기로</button>':''}<button data-a="edit">고치기</button><button data-a="del">삭제</button></div></li>`).join(''):
+  $('#ml').innerHTML=L.length?L.map(m=>`<li data-id="${esc(m.id)}"><span class="bdg">${{moment:'✨ 기억에 남는 순간',friend:'🤝 친구에게',teacher:'🍎 선생님께',future:'🚀 다음 학년의 나에게',parent:'👪 학부모'}[m.to]||'✨ 기억에 남는 순간'}</span><span class="tx">${esc(m.text)}</span>${m.name?`<span class="nm">— ${esc(m.name)}</span>`:''}<div class="ac">${filt!=='approved'?'<button class="ok" data-a="approved">상영</button>':''}${filt!=='rejected'?'<button class="no" data-a="rejected">제외</button>':''}${filt!=='pending'?'<button data-a="pending">대기로</button>':''}<button data-a="edit">고치기</button><button data-a="del">삭제</button></div></li>`).join(''):
   `<li class="empty">${{pending:'확인할 문구가 없어요. 학생들에게 학급 번호나 링크를 알려 주세요.',approved:'아직 상영할 문구가 없어요.',rejected:'제외한 문구가 없어요.'}[filt]}</li>`;
 }
 document.querySelectorAll('.filt button').forEach(b=>b.onclick=()=>{filt=b.dataset.f;document.querySelectorAll('.filt button').forEach(x=>x.setAttribute('aria-selected',x===b));paintList()});
@@ -1038,6 +1044,16 @@ $('#bRef').onclick=()=>refresh();
 $('#addF').onsubmit=async e=>{e.preventDefault();const t=$('#addT').value.trim();if(!t)return;
   try{const j=await api('addMessage',{code:room.code,text:t,name:$('#addN').value});msgList.push(j.message);$('#addT').value='';paintList();build()}catch(err){toast(err.message)}};
 $('#rOpen').onchange=e=>{room.open=e.target.checked;api('updateRoom',{code:room.code,open:room.open}).then(()=>toast(room.open?'학생 문구를 받고 있어요.':'학생 문구 받기를 닫았어요.')).catch(err=>toast(err.message))};
+/* 학부모 메시지: 담임 선생님이 반마다 켜고 끕니다 */
+const parLink=()=>new URL('write?c='+room.code+'&p',location.href).href;
+$('#rPar').onchange=e=>{const on=e.target.checked;api('updateRoom',{code:room.code,parent:on}).then(()=>{room.parent=on;$('#parBtns').hidden=!on;toast(on?'학부모 메시지를 받고 있어요. 링크나 QR을 학부모님께 보내 주세요.':'학부모 메시지 받기를 닫았어요.')}).catch(err=>{e.target.checked=!on;toast(err.message)})};
+$('#bPCopy').onclick=async()=>{try{await navigator.clipboard.writeText(parLink());toast('학부모 링크를 복사했어요.')}catch(e){toast(parLink())}};
+$('#bPQR').onclick=async()=>{
+  modal((room.title||'')+' 학부모 메시지',`<p style="text-align:center;margin:0 0 10px">📱 학부모님이 카메라로 찍으면 우리 반 아이들에게 응원 메시지를 남길 수 있어요</p><div class="qr" id="qrBox"></div><p class="link" style="text-align:center;margin:12px 0 0;word-break:break-all">${esc(parLink())}</p>`,'닫기',null,true);
+  dlg.classList.add('wide');
+  try{if(!qrLib)qrLib=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});await qrLib;
+    new QRCode($('#qrBox'),{text:parLink(),width:280,height:280})}catch(e){$('#qrBox').textContent='QR을 불러오지 못했어요.'}
+};
 $('#bCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#rLink').textContent);toast('링크를 복사했어요.')}catch(e){toast('복사가 막혔어요. 링크를 직접 선택해 복사해 주세요.')}};
 let qrLib;
 $('#bQR').onclick=async()=>{
@@ -1060,7 +1076,7 @@ async function loadAll(first){
   try{const j=await api('adminShow',{grade:gradeOnly||''});allRooms=gradeOnly?j.rooms.filter(r=>r.grade===gradeOnly):j.rooms;
     if(!first&&msgList.length){const old=new Set(msgList.map(m=>m.id));j.messages.filter(m=>!old.has(m.id)&&(!allMode||allSel.has(m.code))).forEach(m=>{if(RISE()&&riseNew.length<20)riseNew.push(m)})}
     msgList=j.messages;
-    if(first){const st=j.settings||{};const cls=allRooms.map(r=>r.code);allSel=new Set(st.sel&&st.sel.length?st.sel.filter(c=>allRooms.some(r=>r.code===c)):cls);if(!allSel.size)allSel=new Set(cls);showClass=st.showClass===undefined?true:!!st.showClass;const x={};RKEYS.forEach(k=>{if(k in st)x[k]=st[k]});x.liveQR=false;if(gradeOnly&&!st.openT){x.openT=gradeOnly+'학년의 한 해';x.openS=gradeOnly+'학년 친구들이 함께 돌아보는 1년'}Object.assign(S,x);SYNC.forEach(f=>f());paintThumbs()}
+    if(first){const st=j.settings||{};const cls=allRooms.map(r=>r.code);allSel=new Set(st.sel&&st.sel.length?st.sel.filter(c=>allRooms.some(r=>r.code===c)):cls);if(!allSel.size)allSel=new Set(cls);showClass=st.showClass===undefined?true:!!st.showClass;const x={};RKEYS.forEach(k=>{if(k in st)x[k]=st[k]});x.liveQR=false;if(gradeOnly&&!st.openT){x.openT=gradeOnly+'학년 종업식';x.openS=gradeOnly+'학년 친구들이 함께 돌아보는 1년'}Object.assign(S,x);SYNC.forEach(f=>f());paintThumbs()}
     paintAll();const wasEmpty=!riseMs.length;build();if(first){show(0,true);if(S.liveQR)paintQR()}else if(RISE()&&wasEmpty&&riseMs.length){riseNew=[];show(0,true)}}
   catch(e){toast(e.message)}
 }
