@@ -316,7 +316,7 @@ dialog.wide{width:min(94vw,460px)}
     </fieldset>
     <fieldset><legend>배경 음악</legend>
       <label class="u433-row u433-sw-row">🎵 배경 음악 틀기<input class="u433-in" type="checkbox" role="switch" id="bgmOn"><span class="u433-sw" aria-hidden="true"></span></label>
-      <div class="f"><label for="bgmTrack">음악 고르기</label><select id="bgmTrack"><option value="spring">배꽃 날리던 봄날</option><option value="pear">배꽃날이</option><option value="all">두 곡 이어서 재생 (반복)</option></select></div>
+      <div class="f"><label for="bgmTrack">음악 고르기</label><select id="bgmTrack"><option value="under">배꽃 아래서 (기본)</option><option value="spring">배꽃 날리던 봄날</option><option value="pear">배꽃날이</option><option value="all">세 곡 이어서 재생 (반복)</option></select></div>
       <p class="hint" id="bgmT" style="margin:0 0 10px"></p>
       <div class="f"><label for="bgm">다른 음악으로 바꾸기 (이 기기에서만)</label><input type="file" id="bgm" accept="audio/*"></div>
       <div class="row" style="margin-top:0"><button class="btn" type="button" id="bgmReset" hidden>기본 음악으로 되돌리기</button></div>
@@ -329,7 +329,7 @@ dialog.wide{width:min(94vw,460px)}
 <dialog id="dlg"><form method="dialog" id="dlgF"><h2 id="dlgH"></h2><div id="dlgB"></div><p class="err" id="dlgE"></p><div class="dact"><button type="button" class="btn" id="dlgX">취소</button><button class="btn pri" id="dlgOk" value="ok">확인</button></div></form></dialog>
 <div id="toast"><span id="toastT"></span><button id="toastB">되돌리기</button></div>
 <audio id="aud" loop></audio>
-<script src="config.js?v=20261216"></script>
+<script src="config.js?v=20261217"></script>
 <script src="loader.js?v=3"></script>
 <script src="menu.js?v=1"></script>
 <script src="help.js?v=4"></script>
@@ -521,7 +521,7 @@ const SAMPLE=`3월 첫날 떨리던 자기소개가 생각나요. - 지우
 책을 한 달에 다섯 권씩 읽는 내가 되자.
 새 친구에게 먼저 인사하는 사람이 될 거야. - 하준`;
 
-const D={eff:['write'],scene:['chalk'],mix:false,bgm:true,bgmTrack:'spring',loop:true,mode:'slide',sections:true,liveQR:false,text:SAMPLE,shuffle:true,per:4,dur:9,font:'auto',size:1,useOpen:true,openT:'우리 반의 한 해',openS:'1년 동안의 추억을 함께 돌아봐요',openT2:'',openS2:'',openT3:'',openS3:'',useEnd:true,endT:'함께해서 행복했던 1년, 고마워!',vol:.6};
+const D={eff:['write'],scene:['chalk'],mix:false,bgm:true,bgmTrack:'under',loop:true,mode:'slide',sections:true,liveQR:false,text:SAMPLE,shuffle:true,per:4,dur:9,font:'auto',size:1,useOpen:true,openT:'우리 반의 한 해',openS:'1년 동안의 추억을 함께 돌아봐요',openT2:'',openS2:'',openT3:'',openS3:'',useEnd:true,endT:'함께해서 행복했던 1년, 고마워!',vol:.6};
 let S={...D};
 try{Object.assign(S,JSON.parse(localStorage.getItem('gradshow-v1')||'{}'))}catch(e){}
 const RKEYS=['eff','loop','bgm','bgmTrack','mode','liveQR','sections','scene','mix','shuffle','per','dur','font','size','useOpen','openT','openS','openT2','openS2','openT3','openS3','useEnd','endT'];
@@ -622,15 +622,15 @@ const aud=$('#aud');
 $('#vol').value=S.vol;const vo=()=>{$('#volO').textContent=Math.round(S.vol*100)+'%';aud.volume=S.vol};vo();
 $('#vol').oninput=e=>{S.vol=+e.target.value;vo();save()};
 /* 배경 음악: 기본은 '배꽃 날리던 봄날', 스위치로 끄고, 파일을 고르면 이 기기에서만 바꿔 틀어요 */
-/* 배경 음악: 두 곡 중 고르거나 이어서 재생, 스위치로 끄고, 파일을 고르면 이 기기에서만 바꿔 틀어요 */
-const TRACKS={spring:{src:'audio/bgm-spring.mp3',name:'배꽃 날리던 봄날'},pear:{src:'audio/bgm-pear.mp3',name:'배꽃날이'}},ORDER=['spring','pear'];
+/* 배경 음악: 세 곡 중 고르거나 이어서 재생, 스위치로 끄고, 파일을 고르면 이 기기에서만 바꿔 틀어요 */
+const TRACKS={under:{src:'audio/bgm-under.mp3',name:'배꽃 아래서'},spring:{src:'audio/bgm-spring.mp3',name:'배꽃 날리던 봄날'},pear:{src:'audio/bgm-pear.mp3',name:'배꽃날이'}},ORDER=['under','spring','pear'];
 let userBgm='',userBgmName='',trackI=0;
-const curTrack=()=>S.bgmTrack==='all'?ORDER[trackI%ORDER.length]:(TRACKS[S.bgmTrack]?S.bgmTrack:'spring');
+const curTrack=()=>S.bgmTrack==='all'?ORDER[trackI%ORDER.length]:(TRACKS[S.bgmTrack]?S.bgmTrack:'under');
 function applyBgm(){
   const all=S.bgmTrack==='all'&&!userBgm,src=S.bgm?(userBgm||TRACKS[curTrack()].src):'';
   aud.loop=!all;
   $('#bgmTrack').disabled=!!userBgm||!S.bgm;
-  $('#bgmT').textContent=!S.bgm?'배경 음악 없이 상영해요.':userBgm?`지금 음악: ${userBgmName} (이 기기) · 반복 재생`:all?`지금 음악: ${TRACKS[curTrack()].name} · 두 곡을 차례로 이어서 반복`:`지금 음악: ${TRACKS[curTrack()].name} · 반복 재생`;
+  $('#bgmT').textContent=!S.bgm?'배경 음악 없이 상영해요.':userBgm?`지금 음악: ${userBgmName} (이 기기) · 반복 재생`:all?`지금 음악: ${TRACKS[curTrack()].name} · 세 곡을 차례로 이어서 반복`:`지금 음악: ${TRACKS[curTrack()].name} · 반복 재생`;
   $('#bgmReset').hidden=!userBgm;paintCredit();
   if((aud.getAttribute('src')||'')!==src){if(src){aud.src=src}else{aud.pause();aud.removeAttribute('src');aud.load()}}
   if(src&&playing)aud.play().catch(()=>{});else if(!src)aud.pause();
