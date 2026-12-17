@@ -45,7 +45,7 @@ select.btn{max-width:220px}
   <nav class="nav3d" aria-label="메뉴">
   <select id="roomSel" class="btn" aria-label="반 선택" hidden></select>
   <button class="btn" id="bStu">✏️ 학생 글쓰기</button>
-  <span id="authOut"><button class="btn" id="bLogin">👩‍🏫 선생님 로그인</button></span>
+  <span id="authOut"><button class="btn" id="bLogin">👩‍🏫 선생님 로그인</button><button class="btn" id="bSign">📝 선생님 등록</button></span>
   <span id="authIn" hidden><button class="btn" id="bAcct"></button></span>
   <button class="btn qbtn" id="bHelp" type="button" aria-label="사용법" title="사용법">?</button>
   <button class="btn pri" id="goFull">▶ 상영 시작</button>
@@ -967,12 +967,12 @@ $('#bLogin').onclick=()=>{
   let last='';try{last=localStorage.getItem('review-last')||''}catch(e){}
   modal('선생님 로그인',`<label for="fN">이름</label><input id="fN" required maxlength="20" autocomplete="username" placeholder="예: 김하늘" value="${esc(last)}">
 <label for="fP">비밀번호</label><input id="fP" type="password" required autocomplete="current-password">
-<p>계정이 없나요? <button type="button" class="lnk" id="bReq">계정 신청하기</button> · 비밀번호를 잊었다면 관리자에게 초기화를 부탁하세요.</p>`,'로그인',async()=>{const name=v('fN').trim();const a=await api('login',{name,pw:v('fP')});try{localStorage.setItem('review-last',name)}catch(e){}setAuth(a)});
+<p>처음이신가요? <button type="button" class="lnk" id="bReq">선생님 등록 신청</button> · 비밀번호를 잊었다면 관리자에게 초기화를 부탁하세요.</p>`,'로그인',async()=>{const name=v('fN').trim();const a=await api('login',{name,pw:v('fP')});try{localStorage.setItem('review-last',name)}catch(e){}setAuth(a)});
   $('#bReq').onclick=reqDlg;(last?$('#fP'):$('#fN')).focus();
 };
 /* 계정 신청: 이름을 보내면 관리자가 비밀번호를 정해 알려 줘요 */
 function reqDlg(){
-  modal('선생님 계정 신청',`<p>이름을 보내면 관리자가 확인하고 <b>처음 비밀번호</b>를 정해 알려 드려요. 받은 뒤에는 <b>이름과 비밀번호</b>로 로그인하고, 비밀번호는 직접 바꿀 수 있어요.</p>
+  modal('선생님 등록 신청',`<p>이름을 보내면 관리자가 확인하고 <b>처음 비밀번호</b>를 정해 알려 드려요. 받은 뒤에는 <b>이름과 비밀번호</b>로 로그인하고, 비밀번호는 직접 바꿀 수 있어요.</p>
 <label for="fN">이름</label><input id="fN" required maxlength="20" placeholder="예: 김하늘 (같은 이름이 있으면 3-2 김하늘처럼)">
 <label for="fG">담당 학년 (선택)</label><select id="fG"><option value="">고르지 않음</option>${[1,2,3,4,5,6].map(g=>`<option value="${g}">${g}학년</option>`).join('')}</select>
 <label for="fM">관리자에게 한마디 (선택)</label><input id="fM" maxlength="60" placeholder="예: 3학년 2반 담임입니다">`,'신청하기',async()=>{
@@ -980,6 +980,7 @@ function reqDlg(){
     setTimeout(()=>modal('신청했어요','<p>관리자가 확인하면 처음 비밀번호를 알려 드려요. 그다음 <b>👩‍🏫 선생님 로그인</b>에서 이름과 비밀번호로 들어오세요.</p>','확인',null,true),50)});
   $('#fN').focus();
 }
+$('#bSign').onclick=()=>reqDlg();
 $('#bAcct').onclick=()=>modal('내 계정',`<p>${esc(auth.name)} 선생님</p><label for="fP">지금 비밀번호</label><input id="fP" type="password" autocomplete="current-password"><label for="fQ">새 비밀번호</label><input id="fQ" type="password" minlength="4" autocomplete="new-password"><p>비밀번호를 바꾸지 않으려면 비워 두고 로그아웃만 누르세요.</p><p><button type="button" class="btn" id="bOut">로그아웃</button></p>`,'비밀번호 바꾸기',async()=>{await api('changePw',{pw:v('fP'),newPw:v('fQ')});toast('비밀번호를 바꿨어요.')});
 document.addEventListener('click',e=>{if(e.target.id==='bOut'){dlg.close();logout()}});
 
